@@ -1,6 +1,6 @@
 "use client"
 
-import { LayoutDashboard, Megaphone, Settings, ChevronRight } from "lucide-react"
+import { LayoutDashboard, Megaphone, ChevronRight } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -36,6 +36,7 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                 <SidebarMenuButton>
                   <Megaphone />
                   <span>Marketing Operation</span>
+                  <ChevronRight className="ml-auto" />
                 </SidebarMenuButton>
                 <SidebarMenuSub>
                   <SidebarMenuSubItem>
@@ -57,14 +58,6 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                       <a href="/campaigns">
                         <Megaphone />
                         <span>Campaigns</span>
-                      </a>
-                    </SidebarMenuSubButton>
-                  </SidebarMenuSubItem>
-                  <SidebarMenuSubItem>
-                    <SidebarMenuSubButton asChild size="sm">
-                      <a href="/settings">
-                        <Settings />
-                        <span>Settings</span>
                       </a>
                     </SidebarMenuSubButton>
                   </SidebarMenuSubItem>

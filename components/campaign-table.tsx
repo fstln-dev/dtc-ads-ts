@@ -60,16 +60,7 @@ export function CampaignTable({ campaigns }: CampaignTableProps) {
                 </Link>
               </TableCell>
               <TableCell>
-                <TooltipProvider>
-                  <Tooltip>
-                    <TooltipTrigger>
-                      <span className="text-2xl">{platformIcons[campaign.platform]}</span>
-                    </TooltipTrigger>
-                    <TooltipContent>
-                      <p className="capitalize">{campaign.platform}</p>
-                    </TooltipContent>
-                  </Tooltip>
-                </TooltipProvider>
+                <span className="capitalize">{campaign.platform === 'google' ? 'Google' : 'Meta'}</span>
               </TableCell>
               <TableCell>
                 <Badge className={statusColors[campaign.status]}>
