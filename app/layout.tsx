@@ -11,7 +11,7 @@ import {
 const inter = Inter({ subsets: ["latin"] });
 
 export const metadata: Metadata = {
-  title: "Ad Management Platform",
+  title: "FastGrowth DTC+",
   description: "Cross-channel advertising management for Google and Meta",
 };
 
