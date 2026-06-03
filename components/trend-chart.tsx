@@ -65,11 +65,11 @@ export function TrendChart({ data }: TrendChartProps) {
             />
             <YAxis />
             <Tooltip
-              labelFormatter={(value) => new Date(value).toLocaleDateString()}
-              formatter={(value: number) => [
+              labelFormatter={(value) => new Date(String(value)).toLocaleDateString()}
+              formatter={(value) => [
                 selectedMetric === 'ctr' || selectedMetric === 'roas'
-                  ? value.toFixed(2)
-                  : value.toLocaleString(),
+                  ? Number(value).toFixed(2)
+                  : Number(value).toLocaleString(),
                 selected.label,
               ]}
             />
