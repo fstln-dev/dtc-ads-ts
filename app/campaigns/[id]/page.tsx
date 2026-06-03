@@ -10,6 +10,15 @@ import { TrendChart } from '@/components/trend-chart';
 import { CampaignDetails } from '@/components/campaign-details';
 import { CreativeCard } from '@/components/creative-card';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import {
+  Breadcrumb,
+  BreadcrumbItem,
+  BreadcrumbLink,
+  BreadcrumbList,
+  BreadcrumbPage,
+  BreadcrumbSeparator,
+} from "@/components/ui/breadcrumb"
+import { Separator } from "@/components/ui/separator"
 
 export default function CampaignDetailPage({
   params,
@@ -21,45 +30,61 @@ export default function CampaignDetailPage({
 
   if (!campaign) {
     return (
-      <div className="p-8">
-        <h1 className="text-2xl font-bold text-gray-900">Campaign not found</h1>
-        <Link href="/campaigns">
-          <Button className="mt-4">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Campaigns
-          </Button>
-        </Link>
+      <div className="flex h-[400px] items-center justify-center">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold">Campaign not found</h1>
+          <Link href="/campaigns">
+            <Button className="mt-4">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Campaigns
+            </Button>
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="p-8">
-      <div className="mb-6">
+    <div className="flex-1 space-y-4 p-4 pt-6">
+      <Breadcrumb>
+        <BreadcrumbList>
+          <BreadcrumbItem>
+            <BreadcrumbLink href="/">Dashboard</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbLink href="/campaigns">Campaigns</BreadcrumbLink>
+          </BreadcrumbItem>
+          <BreadcrumbSeparator />
+          <BreadcrumbItem>
+            <BreadcrumbPage>{campaign.name}</BreadcrumbPage>
+          </BreadcrumbItem>
+        </BreadcrumbList>
+      </Breadcrumb>
+
+      <div className="flex items-center justify-between">
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight">{campaign.name}</h2>
+          <p className="text-muted-foreground">
+            Campaign ID: {campaign.id}
+          </p>
+        </div>
         <Link href="/campaigns">
-          <Button variant="ghost" size="sm">
+          <Button variant="outline" size="sm">
             <ArrowLeft className="mr-2 h-4 w-4" />
             Back to Campaigns
           </Button>
         </Link>
       </div>
 
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-900">{campaign.name}</h1>
-        <p className="mt-2 text-sm text-gray-600">
-          Campaign ID: {campaign.id}
-        </p>
-      </div>
+      <Separator />
 
-      <div className="mb-8">
+      <div className="grid gap-4">
         <MetricCards campaign={campaign} />
       </div>
 
-      <div className="mb-8">
+      <div className="grid gap-4 md:grid-cols-2">
         <TrendChart data={campaign.dailyStats} />
-      </div>
-
-      <div className="mb-8">
         <CampaignDetails campaign={campaign} />
       </div>
 
