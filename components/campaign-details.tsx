@@ -1,0 +1,94 @@
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Campaign } from '@/lib/types';
+
+interface CampaignDetailsProps {
+  campaign: Campaign;
+}
+
+export function CampaignDetails({ campaign }: CampaignDetailsProps) {
+  const statusColors: Record<Campaign['status'], string> = {
+    active: 'bg-green-100 text-green-800',
+    paused: 'bg-yellow-100 text-yellow-800',
+    ended: 'bg-gray-100 text-gray-800',
+  };
+
+  const platformIcons: Record<Campaign['platform'], { icon: string; name: string }> = {
+    google: { icon: '🔵', name: 'Google Ads' },
+    meta: { icon: '📘', name: 'Meta Ads' },
+  };
+
+  const platform = platformIcons[campaign.platform];
+
+  return (
+    <div className="grid gap-6 md:grid-cols-2">
+      <Card>
+        <CardHeader>
+          <CardTitle>Basic Information</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-gray-600">Platform</span>
+            <div className="flex items-center gap-2">
+              <span className="text-2xl">{platform.icon}</span>
+              <span className="text-sm">{platform.name}</span>
+            </div>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-gray-600">Status</span>
+            <Badge className={statusColors[campaign.status]}>
+              {campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
+            </Badge>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-gray-600">Budget</span>
+            <span className="text-sm font-medium">${campaign.budget}/day</span>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-gray-600">Objective</span>
+            <span className="text-sm">{campaign.objective}</span>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-gray-600">Bid Strategy</span>
+            <span className="text-sm">{campaign.bidStrategy}</span>
+          </div>
+
+          <div className="flex items-center justify-between">
+            <span className="text-sm font-medium text-gray-600">Date Range</span>
+            <span className="text-sm">
+              {new Date(campaign.startDate).toLocaleDateString()}
+              {campaign.endDate && ` - ${new Date(campaign.endDate).toLocaleDateString()}`}
+            </span>
+          </div>
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Audience & Targeting</CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div>
+            <span className="text-sm font-medium text-gray-600 block mb-2">Target Audience</span>
+            <p className="text-sm">{campaign.targetAudience}</p>
+          </div>
+
+          <div>
+            <span className="text-sm font-medium text-gray-600 block mb-2">Locations</span>
+            <div className="flex flex-wrap gap-2">
+              {campaign.locations.map((location) => (
+                <Badge key={location} variant="outline">
+                  {location}
+                </Badge>
+              ))}
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
