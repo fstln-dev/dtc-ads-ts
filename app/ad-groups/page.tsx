@@ -9,7 +9,7 @@ import { Separator } from "@/components/ui/separator"
 
 export default function AdGroupsPage() {
   const [selectedPlatform, setSelectedPlatform] = useState<Platform | 'all'>('all');
-  const [selectedCampaign, setSelectedCampaign] = useState<string>('all');
+  const [selectedCampaigns, setSelectedCampaigns] = useState<string[]>([]);
   const [selectedStatus, setSelectedStatus] = useState<AdGroup['status'][]>([]);
 
   const filteredAdGroups = useMemo(() => {
@@ -18,11 +18,11 @@ export default function AdGroupsPage() {
       const campaign = mockCampaigns.find(c => c.id === adGroup.campaignId);
 
       const platformMatch = selectedPlatform === 'all' || (campaign && campaign.platform === selectedPlatform);
-      const campaignMatch = selectedCampaign === 'all' || adGroup.campaignId === selectedCampaign;
+      const campaignMatch = selectedCampaigns.length === 0 || selectedCampaigns.includes(adGroup.campaignId);
       const statusMatch = selectedStatus.length === 0 || selectedStatus.includes(adGroup.status);
       return platformMatch && campaignMatch && statusMatch;
     });
-  }, [selectedPlatform, selectedCampaign, selectedStatus]);
+  }, [selectedPlatform, selectedCampaigns, selectedStatus]);
 
   // Get unique campaigns for filter
   const uniqueCampaigns = useMemo(() => {
@@ -49,8 +49,8 @@ export default function AdGroupsPage() {
         <AdGroupFilterPanel
           selectedPlatform={selectedPlatform}
           onPlatformChange={setSelectedPlatform}
-          selectedCampaign={selectedCampaign}
-          onCampaignChange={setSelectedCampaign}
+          selectedCampaigns={selectedCampaigns}
+          onCampaignChange={setSelectedCampaigns}
           selectedStatus={selectedStatus}
           onStatusChange={setSelectedStatus}
           totalAdGroups={mockAdGroups.length}

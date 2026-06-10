@@ -29,8 +29,8 @@ import {
 import { Checkbox } from '@/components/ui/checkbox';
 
 interface AdFilterPanelProps {
-  selectedCampaign: string;
-  onCampaignChange: (value: string) => void;
+  selectedCampaigns: string[];
+  onCampaignChange: (value: string[]) => void;
   selectedStatus: Ad['status'][];
   onStatusChange: (value: Ad['status'][]) => void;
   selectedApproval: 'all' | Ad['approvalStatus'];
@@ -55,7 +55,7 @@ const approvals: { value: 'all' | Ad['approvalStatus']; label: string }[] = [
 ];
 
 export function AdFilterPanel({
-  selectedCampaign,
+  selectedCampaigns,
   onCampaignChange,
   selectedStatus,
   onStatusChange,
@@ -68,17 +68,17 @@ export function AdFilterPanel({
   const [campaignSearchOpen, setCampaignSearchOpen] = useState(false);
   const [campaignSearchQuery, setCampaignSearchQuery] = useState('');
 
-  const hasActiveFilters = selectedCampaign !== 'all' || selectedStatus.length > 0 || selectedApproval !== 'all';
+  const hasActiveFilters = selectedCampaigns.length > 0 || selectedStatus.length > 0 || selectedApproval !== 'all';
 
   const clearAllFilters = () => {
-    onCampaignChange('all');
+    onCampaignChange([]);
     onStatusChange([]);
     onApprovalChange('all');
   };
 
   const getActiveFilterCount = () => {
     let count = 0;
-    if (selectedCampaign !== 'all') count++;
+    if (selectedCampaigns.length > 0) count++;
     if (selectedStatus.length > 0) count++;
     if (selectedApproval !== 'all') count++;
     return count;
@@ -133,9 +133,11 @@ export function AdFilterPanel({
                         size="sm"
                         className="w-full justify-start"
                       >
-                        {selectedCampaign === 'all'
-                          ? 'Select campaign'
-                          : campaigns.find((c) => c.id === selectedCampaign)?.name}
+                        {selectedCampaigns.length === 0
+                          ? 'Select campaigns'
+                          : selectedCampaigns.length === 1
+                          ? campaigns.find((c) => c.id === selectedCampaigns[0])?.name
+                          : `${selectedCampaigns.length} campaigns selected`}
                       </Button>
                     </PopoverTrigger>
                     <PopoverContent className="w-[260px] p-0" align="start">
@@ -148,21 +150,6 @@ export function AdFilterPanel({
                         <CommandList>
                           <CommandEmpty>No campaign found.</CommandEmpty>
                           <CommandGroup>
-                            <CommandItem
-                              value="all"
-                              onSelect={() => {
-                                onCampaignChange('all');
-                                setCampaignSearchOpen(false);
-                                setCampaignSearchQuery('');
-                              }}
-                            >
-                              <Check
-                                className={`mr-2 h-4 w-4 ${
-                                  selectedCampaign === 'all' ? 'opacity-100' : 'opacity-0'
-                                }`}
-                              />
-                              All Campaigns
-                            </CommandItem>
                             {campaigns
                               .filter((c) =>
                                 c.name.toLowerCase().includes(campaignSearchQuery.toLowerCase())
@@ -172,14 +159,16 @@ export function AdFilterPanel({
                                   key={campaign.id}
                                   value={campaign.id}
                                   onSelect={() => {
-                                    onCampaignChange(campaign.id);
-                                    setCampaignSearchOpen(false);
-                                    setCampaignSearchQuery('');
+                                    if (selectedCampaigns.includes(campaign.id)) {
+                                      onCampaignChange(selectedCampaigns.filter(id => id !== campaign.id));
+                                    } else {
+                                      onCampaignChange([...selectedCampaigns, campaign.id]);
+                                    }
                                   }}
                                 >
                                   <Check
                                     className={`mr-2 h-4 w-4 ${
-                                      selectedCampaign === campaign.id ? 'opacity-100' : 'opacity-0'
+                                      selectedCampaigns.includes(campaign.id) ? 'opacity-100' : 'opacity-0'
                                     }`}
                                   />
                                   {campaign.name}
@@ -236,11 +225,11 @@ export function AdFilterPanel({
               {hasActiveFilters && (
                 <div className="pt-2 border-t">
                   <div className="flex flex-wrap gap-2">
-                    {selectedCampaign !== 'all' && (
+                    {selectedCampaigns.length > 0 && (
                       <Badge variant="secondary" className="gap-1">
-                        Campaign: {campaigns.find(c => c.id === selectedCampaign)?.name.substring(0, 20)}...
+                        Campaign{selectedCampaigns.length > 1 ? 's' : ''}: {selectedCampaigns.length}
                         <button
-                          onClick={() => onCampaignChange('all')}
+                          onClick={() => onCampaignChange([])}
                           className="ml-1 hover:bg-secondary-foreground/20 rounded-full p-0.5"
                         >
                           <X className="h-3 w-3" />

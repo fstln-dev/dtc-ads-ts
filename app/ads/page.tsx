@@ -8,18 +8,18 @@ import { AdFilterPanel } from '@/components/ad-filter-panel';
 import { Separator } from "@/components/ui/separator"
 
 export default function AdsPage() {
-  const [selectedCampaign, setSelectedCampaign] = useState<string>('all');
+  const [selectedCampaigns, setSelectedCampaigns] = useState<string[]>([]);
   const [selectedStatus, setSelectedStatus] = useState<Ad['status'][]>([]);
   const [selectedApproval, setSelectedApproval] = useState<'all' | Ad['approvalStatus']>('all');
 
   const filteredAds = useMemo(() => {
     return mockAds.filter((ad) => {
-      const campaignMatch = selectedCampaign === 'all' || ad.campaignId === selectedCampaign;
+      const campaignMatch = selectedCampaigns.length === 0 || selectedCampaigns.includes(ad.campaignId);
       const statusMatch = selectedStatus.length === 0 || selectedStatus.includes(ad.status);
       const approvalMatch = selectedApproval === 'all' || ad.approvalStatus === selectedApproval;
       return campaignMatch && statusMatch && approvalMatch;
     });
-  }, [selectedCampaign, selectedStatus, selectedApproval]);
+  }, [selectedCampaigns, selectedStatus, selectedApproval]);
 
   // Get unique campaigns for filter
   const uniqueCampaigns = useMemo(() => {
@@ -44,8 +44,8 @@ export default function AdsPage() {
 
       <div className="space-y-4">
         <AdFilterPanel
-          selectedCampaign={selectedCampaign}
-          onCampaignChange={setSelectedCampaign}
+          selectedCampaigns={selectedCampaigns}
+          onCampaignChange={setSelectedCampaigns}
           selectedStatus={selectedStatus}
           onStatusChange={setSelectedStatus}
           selectedApproval={selectedApproval}
