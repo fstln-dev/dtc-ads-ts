@@ -73,10 +73,10 @@ export function AdTable({ ads }: AdTableProps) {
               </TableCell>
               <TableCell className="text-body text-right">{ad.impressions.toLocaleString()}</TableCell>
               <TableCell className="text-body text-right">{ad.clicks.toLocaleString()}</TableCell>
-              <TableCell className="text-body text-right">{ad.ctr}%</TableCell>
+              <TableCell className="text-body text-right">{ad.ctr.toFixed(2)}%</TableCell>
               <TableCell className="text-body text-right">${ad.avgCpc.toFixed(2)}</TableCell>
-              <TableCell className="text-body text-right">{ad.conversions}</TableCell>
-              <TableCell className="text-body text-right">{ad.conversionRate}%</TableCell>
+              <TableCell className="text-body text-right">{ad.conversions.toLocaleString()}</TableCell>
+              <TableCell className="text-body text-right">{ad.conversionRate.toFixed(2)}%</TableCell>
               <TableCell className="text-body text-right">${ad.costPerConversion.toFixed(2)}</TableCell>
             </TableRow>
           ))}

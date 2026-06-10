@@ -56,9 +56,9 @@ export function MetricCards({ dailyStats, startDate, endDate }: MetricCardsProps
       case 'number':
         return value.toLocaleString();
       case 'percentage':
-        return `${value}%`;
+        return `${value.toFixed(2)}%`;
       case 'multiplier':
-        return `${value}x`;
+        return `${value.toFixed(2)}x`;
       default:
         return String(value);
     }
@@ -69,8 +69,8 @@ export function MetricCards({ dailyStats, startDate, endDate }: MetricCardsProps
       {metrics.map((metric) => (
         <Card key={metric.label}>
           <CardContent className="p-6">
-            <div className="text-sm font-medium text-gray-600">{metric.label}</div>
-            <div className="mt-2 text-3xl font-bold text-gray-900">
+            <div className="text-label font-medium text-muted-foreground">{metric.label}</div>
+            <div className="mt-2 text-3xl font-bold">
               {formatValue(metric.value, metric.format)}
             </div>
           </CardContent>

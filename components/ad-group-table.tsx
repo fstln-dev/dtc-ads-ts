@@ -58,10 +58,10 @@ export function AdGroupTable({ adGroups }: AdGroupTableProps) {
               <TableCell className="text-body text-right">${adGroup.spent.toFixed(2)}</TableCell>
               <TableCell className="text-body text-right">{adGroup.impressions.toLocaleString()}</TableCell>
               <TableCell className="text-body text-right">{adGroup.clicks.toLocaleString()}</TableCell>
-              <TableCell className="text-body text-right">{adGroup.ctr}%</TableCell>
+              <TableCell className="text-body text-right">{adGroup.ctr.toFixed(2)}%</TableCell>
               <TableCell className="text-body text-right">${adGroup.avgCpc.toFixed(2)}</TableCell>
-              <TableCell className="text-body text-right">{adGroup.conversions}</TableCell>
-              <TableCell className="text-body text-right">{adGroup.conversionRate}%</TableCell>
+              <TableCell className="text-body text-right">{adGroup.conversions.toLocaleString()}</TableCell>
+              <TableCell className="text-body text-right">{adGroup.conversionRate.toFixed(2)}%</TableCell>
               <TableCell className="text-body text-right">${adGroup.costPerConversion.toFixed(2)}</TableCell>
               <TableCell className="text-body text-right">{adGroup.roas.toFixed(2)}x</TableCell>
             </TableRow>

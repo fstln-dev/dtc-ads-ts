@@ -80,21 +80,21 @@ export default function CampaignDetailPage({
       </div>
 
       <div className="space-y-4">
-        <div className="flex items-center justify-between">
-          <div>
-            <h2 className="text-3xl font-bold tracking-tight">{campaign.name}</h2>
-            <p className="text-muted-foreground">
-              Campaign ID: {campaign.id}
-            </p>
+        <div>
+          <h2 className="text-3xl font-bold tracking-tight">{campaign.name}</h2>
+          <p className="text-muted-foreground">
+            Campaign ID: {campaign.id}
+          </p>
+          <div className="mt-2">
+            <DateRangePicker
+              startDate={startDate}
+              endDate={endDate}
+              onDateRangeChange={(start, end) => {
+                setStartDate(start);
+                setEndDate(end);
+              }}
+            />
           </div>
-          <DateRangePicker
-            startDate={startDate}
-            endDate={endDate}
-            onDateRangeChange={(start, end) => {
-              setStartDate(start);
-              setEndDate(end);
-            }}
-          />
         </div>
 
         <Separator />
