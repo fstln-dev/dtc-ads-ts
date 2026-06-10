@@ -1,6 +1,7 @@
 "use client"
 
-import { LayoutDashboard, Megaphone } from "lucide-react"
+import { useState, useEffect } from "react"
+import { LayoutDashboard, Megaphone, ChevronRight, ChevronDown } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -11,27 +12,36 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
   SidebarHeader,
+  SidebarMenuSub,
+  SidebarMenuSubButton,
+  SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
 
 const items = [
-  {
-    title: "Ads",
-    url: "#",
-    icon: Megaphone,
-  },
   {
     title: "Dashboard",
     url: "/",
     icon: LayoutDashboard,
   },
-  {
-    title: "Campaigns",
-    url: "/campaigns",
-    icon: Megaphone,
-  },
 ]
 
+const CAMPAIGNS_EXPANDED_KEY = 'sidebar-campaigns-expanded'
+
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
+  // Initialize state from localStorage or default to true (expanded)
+  const [campaignsExpanded, setCampaignsExpanded] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem(CAMPAIGNS_EXPANDED_KEY)
+      return saved ? JSON.parse(saved) : true
+    }
+    return true
+  })
+
+  // Save to localStorage whenever state changes
+  useEffect(() => {
+    localStorage.setItem(CAMPAIGNS_EXPANDED_KEY, JSON.stringify(campaignsExpanded))
+  }, [campaignsExpanded])
+
   return (
     <Sidebar variant="inset" {...props}>
       <SidebarHeader>
@@ -59,6 +69,38 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
                   </SidebarMenuButton>
                 </SidebarMenuItem>
               ))}
+              <SidebarMenuItem>
+                <SidebarMenuButton onClick={() => setCampaignsExpanded(!campaignsExpanded)} size="default">
+                  <Megaphone />
+                  <span>Campaigns</span>
+                  {campaignsExpanded ? <ChevronDown className="ml-auto" /> : <ChevronRight className="ml-auto" />}
+                </SidebarMenuButton>
+                {campaignsExpanded && (
+                  <SidebarMenuSub>
+                    <SidebarMenuSubItem>
+                      <SidebarMenuSubButton asChild>
+                        <a href="/campaigns">
+                          <span>Campaigns</span>
+                        </a>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                    <SidebarMenuSubItem>
+                      <SidebarMenuSubButton asChild>
+                        <a href="/ad-groups">
+                          <span>Ad Groups</span>
+                        </a>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                    <SidebarMenuSubItem>
+                      <SidebarMenuSubButton asChild>
+                        <a href="/ads">
+                          <span>Ads</span>
+                        </a>
+                      </SidebarMenuSubButton>
+                    </SidebarMenuSubItem>
+                  </SidebarMenuSub>
+                )}
+              </SidebarMenuItem>
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>

@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import {
@@ -14,6 +14,8 @@ import {
   Legend,
 } from 'recharts';
 import { DailyStats } from '@/lib/types';
+import { isWithinInterval } from 'date-fns';
+import { DateRangePicker } from '@/components/date-range-filter';
 
 interface TrendChartProps {
   data: DailyStats[];
@@ -33,31 +35,50 @@ const metrics: { key: MetricKey; label: string; color: string }[] = [
 
 export function TrendChart({ data }: TrendChartProps) {
   const [selectedMetric, setSelectedMetric] = useState<MetricKey>('spent');
+  const [startDate, setStartDate] = useState(new Date(data[data.length - 1].date));
+  const [endDate, setEndDate] = useState(new Date(data[0].date));
 
   const selected = metrics.find((m) => m.key === selectedMetric)!;
+
+  // Filter data based on selected date range
+  const filteredData = useMemo(() => {
+    return data.filter((item) => {
+      const date = new Date(item.date);
+      return isWithinInterval(date, { start: startDate, end: endDate });
+    });
+  }, [data, startDate, endDate]);
 
   return (
     <Card>
       <CardHeader>
         <div className="flex items-center justify-between">
-          <CardTitle>Performance Trend</CardTitle>
-          <div className="flex gap-2">
-            {metrics.map((metric) => (
-              <Button
-                key={metric.key}
-                variant={selectedMetric === metric.key ? 'default' : 'outline'}
-                size="sm"
-                onClick={() => setSelectedMetric(metric.key)}
-              >
-                {metric.label.split(' ')[0]}
-              </Button>
-            ))}
-          </div>
+          <CardTitle className="text-section-title">Performance Trend</CardTitle>
+          <DateRangePicker
+            startDate={startDate}
+            endDate={endDate}
+            onDateRangeChange={(start, end) => {
+              setStartDate(start);
+              setEndDate(end);
+            }}
+          />
+        </div>
+        <div className="flex gap-2 mt-4">
+          {metrics.map((metric) => (
+            <Button
+              key={metric.key}
+              variant={selectedMetric === metric.key ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => setSelectedMetric(metric.key)}
+              className="text-label"
+            >
+              {metric.label.split(' ')[0]}
+            </Button>
+          ))}
         </div>
       </CardHeader>
       <CardContent>
         <ResponsiveContainer width="100%" height={300}>
-          <LineChart data={data}>
+          <LineChart data={filteredData}>
             <CartesianGrid strokeDasharray="3 3" />
             <XAxis
               dataKey="date"

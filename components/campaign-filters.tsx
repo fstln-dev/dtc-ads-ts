@@ -1,8 +1,14 @@
 'use client';
 
 import { Platform, CampaignStatus } from '@/lib/types';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 
 interface CampaignFiltersProps {
   selectedPlatform: Platform | 'all';
@@ -31,31 +37,47 @@ export function CampaignFilters({
   onStatusChange,
 }: CampaignFiltersProps) {
   return (
-    <div className="flex items-center justify-between">
-      <div className="flex flex-wrap gap-2">
-        {platforms.map((platform) => (
-          <Button
-            key={platform.value}
-            variant={selectedPlatform === platform.value ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => onPlatformChange(platform.value)}
-          >
-            {platform.label}
-          </Button>
-        ))}
+    <div className="flex items-center gap-4">
+      <div className="flex items-center gap-2">
+        <Label htmlFor="platform-select" className="text-sm font-medium">
+          Platform
+        </Label>
+        <Select
+          value={selectedPlatform}
+          onValueChange={(value) => onPlatformChange(value as Platform | 'all')}
+        >
+          <SelectTrigger id="platform-select" className="w-[180px]">
+            <SelectValue placeholder="Select platform" />
+          </SelectTrigger>
+          <SelectContent>
+            {platforms.map((platform) => (
+              <SelectItem key={platform.value} value={platform.value}>
+                {platform.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
 
-      <div className="flex flex-wrap gap-2">
-        {statuses.map((status) => (
-          <Button
-            key={status.value}
-            variant={selectedStatus === status.value ? 'default' : 'outline'}
-            size="sm"
-            onClick={() => onStatusChange(status.value)}
-          >
-            {status.label}
-          </Button>
-        ))}
+      <div className="flex items-center gap-2">
+        <Label htmlFor="status-select" className="text-sm font-medium">
+          Status
+        </Label>
+        <Select
+          value={selectedStatus}
+          onValueChange={(value) => onStatusChange(value as CampaignStatus | 'all')}
+        >
+          <SelectTrigger id="status-select" className="w-[180px]">
+            <SelectValue placeholder="Select status" />
+          </SelectTrigger>
+          <SelectContent>
+            {statuses.map((status) => (
+              <SelectItem key={status.value} value={status.value}>
+                {status.label}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
       </div>
     </div>
   );

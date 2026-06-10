@@ -24,42 +24,42 @@ export function CampaignDetails({ campaign }: CampaignDetailsProps) {
     <div className="grid gap-6 md:grid-cols-2">
       <Card>
         <CardHeader>
-          <CardTitle>Basic Information</CardTitle>
+          <CardTitle className="text-section-title">Basic Information</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-gray-600">Platform</span>
+            <span className="text-label font-medium text-muted-foreground">Platform</span>
             <div className="flex items-center gap-2">
               <span className="text-2xl">{platform.icon}</span>
-              <span className="text-sm">{platform.name}</span>
+              <span className="text-body">{platform.name}</span>
             </div>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-gray-600">Status</span>
+            <span className="text-label font-medium text-muted-foreground">Status</span>
             <Badge className={statusColors[campaign.status]}>
               {campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
             </Badge>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-gray-600">Budget</span>
-            <span className="text-sm font-medium">${campaign.budget}/day</span>
+            <span className="text-label font-medium text-muted-foreground">Budget</span>
+            <span className="text-body font-medium">${campaign.budget}/day</span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-gray-600">Objective</span>
-            <span className="text-sm">{campaign.objective}</span>
+            <span className="text-label font-medium text-muted-foreground">Objective</span>
+            <span className="text-body">{campaign.objective}</span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-gray-600">Bid Strategy</span>
-            <span className="text-sm">{campaign.bidStrategy}</span>
+            <span className="text-label font-medium text-muted-foreground">Bid Strategy</span>
+            <span className="text-body">{campaign.bidStrategy}</span>
           </div>
 
           <div className="flex items-center justify-between">
-            <span className="text-sm font-medium text-gray-600">Date Range</span>
-            <span className="text-sm">
+            <span className="text-label font-medium text-muted-foreground">Date Range</span>
+            <span className="text-body">
               {new Date(campaign.startDate).toLocaleDateString()}
               {campaign.endDate && ` - ${new Date(campaign.endDate).toLocaleDateString()}`}
             </span>
@@ -69,16 +69,16 @@ export function CampaignDetails({ campaign }: CampaignDetailsProps) {
 
       <Card>
         <CardHeader>
-          <CardTitle>Audience & Targeting</CardTitle>
+          <CardTitle className="text-section-title">Audience & Targeting</CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
-            <span className="text-sm font-medium text-gray-600 block mb-2">Target Audience</span>
-            <p className="text-sm">{campaign.targetAudience}</p>
+            <span className="text-label font-medium text-muted-foreground block mb-2">Target Audience</span>
+            <p className="text-body">{campaign.targetAudience}</p>
           </div>
 
           <div>
-            <span className="text-sm font-medium text-gray-600 block mb-2">Locations</span>
+            <span className="text-label font-medium text-muted-foreground block mb-2">Locations</span>
             <div className="flex flex-wrap gap-2">
               {campaign.locations.map((location) => (
                 <Badge key={location} variant="outline">

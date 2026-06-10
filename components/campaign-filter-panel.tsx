@@ -1,0 +1,212 @@
+'use client';
+
+import { Platform, CampaignStatus } from '@/lib/types';
+import {
+  Popover,
+  PopoverContent,
+  PopoverTrigger,
+} from '@/components/ui/popover';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
+import { Badge } from '@/components/ui/badge';
+import { Filter, X } from 'lucide-react';
+import { Checkbox } from '@/components/ui/checkbox';
+
+interface CampaignFilterPanelProps {
+  searchQuery: string;
+  onSearchChange: (value: string) => void;
+  selectedPlatform: Platform | 'all';
+  onPlatformChange: (value: Platform | 'all') => void;
+  selectedStatus: CampaignStatus[];
+  onStatusChange: (value: CampaignStatus[]) => void;
+  totalCampaigns: number;
+  filteredCampaigns: number;
+}
+
+const platforms: { value: Platform | 'all'; label: string }[] = [
+  { value: 'all', label: 'All Platforms' },
+  { value: 'google', label: 'Google' },
+  { value: 'meta', label: 'Meta' },
+];
+
+const statuses: { value: CampaignStatus; label: string }[] = [
+  { value: 'active', label: 'Active' },
+  { value: 'paused', label: 'Paused' },
+  { value: 'ended', label: 'Ended' },
+];
+
+export function CampaignFilterPanel({
+  searchQuery,
+  onSearchChange,
+  selectedPlatform,
+  onPlatformChange,
+  selectedStatus,
+  onStatusChange,
+  totalCampaigns,
+  filteredCampaigns,
+}: CampaignFilterPanelProps) {
+  const hasActiveFilters = searchQuery !== '' || selectedPlatform !== 'all' || selectedStatus.length > 0;
+
+  const clearAllFilters = () => {
+    onSearchChange('');
+    onPlatformChange('all');
+    onStatusChange([]);
+  };
+
+  const getActiveFilterCount = () => {
+    let count = 0;
+    if (searchQuery !== '') count++;
+    if (selectedPlatform !== 'all') count++;
+    if (selectedStatus.length > 0) count++;
+    return count;
+  };
+
+  const handleStatusToggle = (status: CampaignStatus) => {
+    if (selectedStatus.includes(status)) {
+      onStatusChange(selectedStatus.filter(s => s !== status));
+    } else {
+      onStatusChange([...selectedStatus, status]);
+    }
+  };
+
+  return (
+    <div className="flex items-center gap-3">
+      <div className="flex items-center gap-2">
+        <Popover>
+          <PopoverTrigger asChild>
+            <Button variant="outline" size="sm" className="gap-2">
+              <Filter className="h-4 w-4" />
+              Filters
+              {hasActiveFilters && (
+                <Badge variant="secondary" className="ml-1">
+                  {getActiveFilterCount()}
+                </Badge>
+              )}
+            </Button>
+          </PopoverTrigger>
+          <PopoverContent className="w-80" align="start">
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <h3 className="text-section-title">Filters</h3>
+                {hasActiveFilters && (
+                  <Button
+                    variant="ghost"
+                    size="sm"
+                    onClick={clearAllFilters}
+                    className="h-8 text-label"
+                  >
+                    Clear all
+                  </Button>
+                )}
+              </div>
+
+              <div className="space-y-3">
+                <div className="space-y-2">
+                  <Label htmlFor="search" className="text-label">Search</Label>
+                  <Input
+                    id="search"
+                    placeholder="Campaign name..."
+                    value={searchQuery}
+                    onChange={(e) => onSearchChange(e.target.value)}
+                  />
+                </div>
+
+                <div className="space-y-2">
+                  <Label htmlFor="platform" className="text-label">Platform</Label>
+                  <Select
+                    value={selectedPlatform}
+                    onValueChange={(value) => onPlatformChange(value as Platform | 'all')}
+                  >
+                    <SelectTrigger id="platform">
+                      <SelectValue placeholder="Select platform" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {platforms.map((platform) => (
+                        <SelectItem key={platform.value} value={platform.value}>
+                          {platform.label}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-label">Status</Label>
+                  <div className="space-y-2">
+                    {statuses.map((status) => (
+                      <div key={status.value} className="flex items-center space-x-2">
+                        <Checkbox
+                          id={`status-${status.value}`}
+                          checked={selectedStatus.includes(status.value)}
+                          onCheckedChange={() => handleStatusToggle(status.value)}
+                        />
+                        <Label
+                          htmlFor={`status-${status.value}`}
+                          className="text-body cursor-pointer"
+                        >
+                          {status.label}
+                        </Label>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              {hasActiveFilters && (
+                <div className="pt-2 border-t">
+                  <div className="flex flex-wrap gap-2">
+                    {searchQuery && (
+                      <Badge variant="secondary" className="gap-1">
+                        Search: "{searchQuery}"
+                        <button
+                          onClick={() => onSearchChange('')}
+                          className="ml-1 hover:bg-secondary-foreground/20 rounded-full p-0.5"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </Badge>
+                    )}
+                    {selectedPlatform !== 'all' && (
+                      <Badge variant="secondary" className="gap-1">
+                        Platform: {platforms.find(p => p.value === selectedPlatform)?.label}
+                        <button
+                          onClick={() => onPlatformChange('all')}
+                          className="ml-1 hover:bg-secondary-foreground/20 rounded-full p-0.5"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </Badge>
+                    )}
+                    {selectedStatus.length > 0 && (
+                      <Badge variant="secondary" className="gap-1">
+                        Status: {selectedStatus.map(s => statuses.find(st => st.value === s)?.label).join(', ')}
+                        <button
+                          onClick={() => onStatusChange([])}
+                          className="ml-1 hover:bg-secondary-foreground/20 rounded-full p-0.5"
+                        >
+                          <X className="h-3 w-3" />
+                        </button>
+                      </Badge>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
+          </PopoverContent>
+        </Popover>
+      </div>
+
+      <div className="text-meta text-muted-foreground">
+        {filteredCampaigns} of {totalCampaigns} campaigns
+      </div>
+    </div>
+  );
+}

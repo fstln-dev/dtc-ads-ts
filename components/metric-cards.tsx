@@ -18,7 +18,7 @@ export function MetricCards({ campaign }: MetricCardsProps) {
     { label: 'Clicks', value: campaign.clicks, format: 'number' },
     { label: 'Conversions', value: campaign.conversions, format: 'number' },
     { label: 'CTR', value: campaign.ctr, format: 'percentage' },
-    { label: 'CPA', value: campaign.cpa, format: 'currency' },
+    { label: 'CPA', value: campaign.costPerConversion, format: 'currency' },
     { label: 'ROAS', value: campaign.roas, format: 'multiplier' },
   ];
 
