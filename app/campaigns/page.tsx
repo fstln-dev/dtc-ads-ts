@@ -11,15 +11,17 @@ export default function CampaignsPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedPlatform, setSelectedPlatform] = useState<Platform | 'all'>('all');
   const [selectedStatus, setSelectedStatus] = useState<CampaignStatus[]>([]);
+  const [selectedCampaigns, setSelectedCampaigns] = useState<string[]>([]);
 
   const filteredCampaigns = useMemo(() => {
     return mockCampaigns.filter((campaign) => {
       const searchMatch = searchQuery === '' || campaign.name.toLowerCase().includes(searchQuery.toLowerCase());
       const platformMatch = selectedPlatform === 'all' || campaign.platform === selectedPlatform;
       const statusMatch = selectedStatus.length === 0 || selectedStatus.includes(campaign.status);
-      return searchMatch && platformMatch && statusMatch;
+      const campaignMatch = selectedCampaigns.length === 0 || selectedCampaigns.includes(campaign.id);
+      return searchMatch && platformMatch && statusMatch && campaignMatch;
     });
-  }, [searchQuery, selectedPlatform, selectedStatus]);
+  }, [searchQuery, selectedPlatform, selectedStatus, selectedCampaigns]);
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6">
@@ -44,6 +46,9 @@ export default function CampaignsPage() {
           onStatusChange={setSelectedStatus}
           totalCampaigns={mockCampaigns.length}
           filteredCampaigns={filteredCampaigns.length}
+          campaigns={mockCampaigns.map(c => ({ id: c.id, name: c.name }))}
+          selectedCampaigns={selectedCampaigns}
+          onCampaignChange={setSelectedCampaigns}
         />
         <CampaignTable campaigns={filteredCampaigns} />
       </div>

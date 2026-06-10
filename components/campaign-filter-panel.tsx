@@ -7,6 +7,7 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -16,9 +17,8 @@ import {
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Filter, X } from 'lucide-react';
+import { Filter, X, Search } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
-import { FilterSearch } from '@/components/filter-search';
 import { ActiveFilterBadge } from '@/components/active-filter-badge';
 
 interface CampaignFilterPanelProps {
@@ -30,6 +30,9 @@ interface CampaignFilterPanelProps {
   onStatusChange: (value: CampaignStatus[]) => void;
   totalCampaigns: number;
   filteredCampaigns: number;
+  campaigns: { id: string; name: string }[];
+  selectedCampaigns: string[];
+  onCampaignChange: (value: string[]) => void;
 }
 
 const platforms: { value: Platform | 'all'; label: string }[] = [
@@ -53,13 +56,17 @@ export function CampaignFilterPanel({
   onStatusChange,
   totalCampaigns,
   filteredCampaigns,
+  campaigns,
+  selectedCampaigns,
+  onCampaignChange,
 }: CampaignFilterPanelProps) {
-  const hasActiveFilters = searchQuery !== '' || selectedPlatform !== 'all' || selectedStatus.length > 0;
+  const hasActiveFilters = searchQuery !== '' || selectedPlatform !== 'all' || selectedStatus.length > 0 || selectedCampaigns.length > 0;
 
   const clearAllFilters = () => {
     onSearchChange('');
     onPlatformChange('all');
     onStatusChange([]);
+    onCampaignChange([]);
   };
 
   const getActiveFilterCount = () => {
@@ -67,6 +74,7 @@ export function CampaignFilterPanel({
     if (searchQuery !== '') count++;
     if (selectedPlatform !== 'all') count++;
     if (selectedStatus.length > 0) count++;
+    if (selectedCampaigns.length > 0) count++;
     return count;
   };
 
@@ -110,12 +118,68 @@ export function CampaignFilterPanel({
               </div>
 
               <div className="space-y-3">
-                <FilterSearch
-                  value={searchQuery}
-                  onChange={onSearchChange}
-                  label="Campaign"
-                  placeholder="Search campaign name..."
-                />
+                <div className="space-y-2">
+                  <Label htmlFor="search" className="text-label">Search</Label>
+                  <div className="relative">
+                    <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                    <Input
+                      id="search"
+                      placeholder="Search campaign name..."
+                      value={searchQuery}
+                      onChange={(e) => onSearchChange(e.target.value)}
+                      className="pl-9 text-body"
+                    />
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-label">Campaign</Label>
+                  <Popover>
+                    <PopoverTrigger asChild>
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="w-full justify-start text-body"
+                      >
+                        {selectedCampaigns.length === 0
+                          ? 'Select campaigns'
+                          : selectedCampaigns.length === 1
+                          ? campaigns.find((c) => c.id === selectedCampaigns[0])?.name
+                          : `${selectedCampaigns.length} campaigns selected`}
+                      </Button>
+                    </PopoverTrigger>
+                    <PopoverContent className="w-[280px] p-0" align="start">
+                      <div className="p-3 max-h-[300px] overflow-y-auto">
+                        {campaigns.map((campaign) => (
+                          <div
+                            key={campaign.id}
+                            className="flex items-center gap-2 px-2 py-2 hover:bg-accent rounded-md cursor-pointer"
+                            onClick={() => {
+                              if (selectedCampaigns.includes(campaign.id)) {
+                                onCampaignChange(selectedCampaigns.filter((id) => id !== campaign.id));
+                              } else {
+                                onCampaignChange([...selectedCampaigns, campaign.id]);
+                              }
+                            }}
+                          >
+                            <div className={`w-4 h-4 border rounded flex items-center justify-center flex-shrink-0 ${
+                              selectedCampaigns.includes(campaign.id)
+                                ? 'bg-primary border-primary'
+                                : 'border-input'
+                            }`}>
+                              {selectedCampaigns.includes(campaign.id) && (
+                                <svg className="w-3 h-3 text-primary-foreground" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3">
+                                  <polyline points="20 6 9 17 4 12" />
+                                </svg>
+                              )}
+                            </div>
+                            <span className="text-body">{campaign.name}</span>
+                          </div>
+                        ))}
+                      </div>
+                    </PopoverContent>
+                  </Popover>
+                </div>
 
                 <div className="space-y-2">
                   <Label htmlFor="platform" className="text-label">Platform</Label>
@@ -163,9 +227,16 @@ export function CampaignFilterPanel({
                   <div className="flex flex-wrap gap-2">
                     {searchQuery && (
                       <ActiveFilterBadge
-                        label="Campaign"
+                        label="Search"
                         value={searchQuery}
                         onClear={() => onSearchChange('')}
+                      />
+                    )}
+                    {selectedCampaigns.length > 0 && (
+                      <ActiveFilterBadge
+                        label={`Campaign${selectedCampaigns.length > 1 ? 's' : ''}`}
+                        value={selectedCampaigns.length.toString()}
+                        onClear={() => onCampaignChange([])}
                       />
                     )}
                     {selectedPlatform !== 'all' && (
