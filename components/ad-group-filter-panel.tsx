@@ -188,7 +188,7 @@ export function AdGroupFilterPanel({
                                       selectedCampaigns.includes(campaign.id) ? 'opacity-100' : 'opacity-0'
                                     }`}
                                   />
-                                  {campaign.name}
+                                  <span className="text-body">{campaign.name}</span>
                                 </CommandItem>
                               ))}
                           </CommandGroup>

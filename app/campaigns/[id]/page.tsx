@@ -54,30 +54,39 @@ export default function CampaignDetailPage({
 
   return (
     <div className="flex-1 space-y-4 p-4 pt-6">
-      <Breadcrumb>
-        <BreadcrumbList>
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/">Dashboard</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbLink href="/campaigns">Campaigns</BreadcrumbLink>
-          </BreadcrumbItem>
-          <BreadcrumbSeparator />
-          <BreadcrumbItem>
-            <BreadcrumbPage>{campaign.name}</BreadcrumbPage>
-          </BreadcrumbItem>
-        </BreadcrumbList>
-      </Breadcrumb>
-
-      <div className="flex items-center justify-between">
-        <div>
-          <h2 className="text-3xl font-bold tracking-tight">{campaign.name}</h2>
-          <p className="text-muted-foreground">
-            Campaign ID: {campaign.id}
-          </p>
+      <div className="flex items-center gap-4">
+        <Link href="/campaigns">
+          <Button variant="ghost" size="icon" className="h-8 w-8">
+            <ArrowLeft className="h-4 w-4" />
+          </Button>
+        </Link>
+        <div className="flex-1">
+          <Breadcrumb>
+            <BreadcrumbList>
+              <BreadcrumbItem>
+                <BreadcrumbLink href="/">Dashboard</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbLink href="/campaigns">Campaigns</BreadcrumbLink>
+              </BreadcrumbItem>
+              <BreadcrumbSeparator />
+              <BreadcrumbItem>
+                <BreadcrumbPage>{campaign.name}</BreadcrumbPage>
+              </BreadcrumbItem>
+            </BreadcrumbList>
+          </Breadcrumb>
         </div>
-        <div className="flex items-center gap-2">
+      </div>
+
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <h2 className="text-3xl font-bold tracking-tight">{campaign.name}</h2>
+            <p className="text-muted-foreground">
+              Campaign ID: {campaign.id}
+            </p>
+          </div>
           <DateRangePicker
             startDate={startDate}
             endDate={endDate}
@@ -86,46 +95,40 @@ export default function CampaignDetailPage({
               setEndDate(end);
             }}
           />
-          <Link href="/campaigns">
-            <Button variant="outline" size="sm">
-              <ArrowLeft className="mr-2 h-4 w-4" />
-              Back to Campaigns
-            </Button>
-          </Link>
         </div>
+
+        <Separator />
+
+        <div className="grid gap-4">
+          <MetricCards
+            dailyStats={campaign.dailyStats}
+            startDate={startDate}
+            endDate={endDate}
+          />
+        </div>
+
+        <div className="grid gap-4 md:grid-cols-2">
+          <TrendChart
+            data={campaign.dailyStats}
+            startDate={startDate}
+            endDate={endDate}
+          />
+          <CampaignDetails campaign={campaign} />
+        </div>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Ad Creatives</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+              {campaign.creatives.map((creative) => (
+                <CreativeCard key={creative.id} creative={creative} />
+              ))}
+            </div>
+          </CardContent>
+        </Card>
       </div>
-
-      <Separator />
-
-      <div className="grid gap-4">
-        <MetricCards
-          dailyStats={campaign.dailyStats}
-          startDate={startDate}
-          endDate={endDate}
-        />
-      </div>
-
-      <div className="grid gap-4 md:grid-cols-2">
-        <TrendChart
-          data={campaign.dailyStats}
-          startDate={startDate}
-          endDate={endDate}
-        />
-        <CampaignDetails campaign={campaign} />
-      </div>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>Ad Creatives</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-            {campaign.creatives.map((creative) => (
-              <CreativeCard key={creative.id} creative={creative} />
-            ))}
-          </div>
-        </CardContent>
-      </Card>
     </div>
   );
 }
