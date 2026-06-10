@@ -7,7 +7,6 @@ import {
   PopoverTrigger,
 } from '@/components/ui/popover';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import {
   Select,
   SelectContent,
@@ -19,6 +18,8 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Filter, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { FilterSearch } from '@/components/filter-search';
+import { ActiveFilterBadge } from '@/components/active-filter-badge';
 
 interface CampaignFilterPanelProps {
   searchQuery: string;
@@ -109,15 +110,12 @@ export function CampaignFilterPanel({
               </div>
 
               <div className="space-y-3">
-                <div className="space-y-2">
-                  <Label htmlFor="search" className="text-label">Campaign</Label>
-                  <Input
-                    id="search"
-                    placeholder="Campaign"
-                    value={searchQuery}
-                    onChange={(e) => onSearchChange(e.target.value)}
-                  />
-                </div>
+                <FilterSearch
+                  value={searchQuery}
+                  onChange={onSearchChange}
+                  label="Campaign"
+                  placeholder="Search campaign name..."
+                />
 
                 <div className="space-y-2">
                   <Label htmlFor="platform" className="text-label">Platform</Label>
@@ -164,37 +162,25 @@ export function CampaignFilterPanel({
                 <div className="pt-2 border-t">
                   <div className="flex flex-wrap gap-2">
                     {searchQuery && (
-                      <Badge variant="secondary" className="gap-1">
-                        Search: "{searchQuery}"
-                        <button
-                          onClick={() => onSearchChange('')}
-                          className="ml-1 hover:bg-secondary-foreground/20 rounded-full p-0.5"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </Badge>
+                      <ActiveFilterBadge
+                        label="Campaign"
+                        value={searchQuery}
+                        onClear={() => onSearchChange('')}
+                      />
                     )}
                     {selectedPlatform !== 'all' && (
-                      <Badge variant="secondary" className="gap-1">
-                        Platform: {platforms.find(p => p.value === selectedPlatform)?.label}
-                        <button
-                          onClick={() => onPlatformChange('all')}
-                          className="ml-1 hover:bg-secondary-foreground/20 rounded-full p-0.5"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </Badge>
+                      <ActiveFilterBadge
+                        label="Platform"
+                        value={platforms.find(p => p.value === selectedPlatform)?.label}
+                        onClear={() => onPlatformChange('all')}
+                      />
                     )}
                     {selectedStatus.length > 0 && (
-                      <Badge variant="secondary" className="gap-1">
-                        Status: {selectedStatus.map(s => statuses.find(st => st.value === s)?.label).join(', ')}
-                        <button
-                          onClick={() => onStatusChange([])}
-                          className="ml-1 hover:bg-secondary-foreground/20 rounded-full p-0.5"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </Badge>
+                      <ActiveFilterBadge
+                        label="Status"
+                        value={selectedStatus.map(s => statuses.find(st => st.value === s)?.label).join(', ')}
+                        onClear={() => onStatusChange([])}
+                      />
                     )}
                   </div>
                 </div>

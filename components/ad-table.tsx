@@ -53,10 +53,7 @@ export function AdTable({ ads }: AdTableProps) {
           {ads.map((ad) => (
             <TableRow key={ad.id}>
               <TableCell>
-                <div>
-                  <div className="text-body font-medium">{ad.headline}</div>
-                  <div className="text-label text-muted-foreground line-clamp-1">{ad.description}</div>
-                </div>
+                <div className="text-body font-medium">{ad.headline}</div>
               </TableCell>
               <TableCell className="text-meta">{ad.adGroupName}</TableCell>
               <TableCell className="text-meta">{ad.campaignName}</TableCell>

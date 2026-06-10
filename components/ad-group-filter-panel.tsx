@@ -1,6 +1,5 @@
 'use client';
 
-import { useState } from 'react';
 import { AdGroup, Platform } from '@/lib/types';
 import {
   Popover,
@@ -20,6 +19,7 @@ import { Badge } from '@/components/ui/badge';
 import { Filter, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { CampaignMultiSelect } from '@/components/campaign-multi-select';
+import { ActiveFilterBadge } from '@/components/active-filter-badge';
 
 interface AdGroupFilterPanelProps {
   selectedPlatform: Platform | 'all';
@@ -163,37 +163,25 @@ export function AdGroupFilterPanel({
                 <div className="pt-2 border-t">
                   <div className="flex flex-wrap gap-2">
                     {selectedPlatform !== 'all' && (
-                      <Badge variant="secondary" className="gap-1">
-                        Platform: {platforms.find(p => p.value === selectedPlatform)?.label}
-                        <button
-                          onClick={() => onPlatformChange('all')}
-                          className="ml-1 hover:bg-secondary-foreground/20 rounded-full p-0.5"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </Badge>
+                      <ActiveFilterBadge
+                        label="Platform"
+                        value={platforms.find(p => p.value === selectedPlatform)?.label}
+                        onClear={() => onPlatformChange('all')}
+                      />
                     )}
                     {selectedCampaigns.length > 0 && (
-                      <Badge variant="secondary" className="gap-1">
-                        Campaign{selectedCampaigns.length > 1 ? 's' : ''}: {selectedCampaigns.length}
-                        <button
-                          onClick={() => onCampaignChange([])}
-                          className="ml-1 hover:bg-secondary-foreground/20 rounded-full p-0.5"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </Badge>
+                      <ActiveFilterBadge
+                        label={`Campaign${selectedCampaigns.length > 1 ? 's' : ''}`}
+                        value={selectedCampaigns.length.toString()}
+                        onClear={() => onCampaignChange([])}
+                      />
                     )}
                     {selectedStatus.length > 0 && (
-                      <Badge variant="secondary" className="gap-1">
-                        Status: {selectedStatus.map(s => statuses.find(st => st.value === s)?.label).join(', ')}
-                        <button
-                          onClick={() => onStatusChange([])}
-                          className="ml-1 hover:bg-secondary-foreground/20 rounded-full p-0.5"
-                        >
-                          <X className="h-3 w-3" />
-                        </button>
-                      </Badge>
+                      <ActiveFilterBadge
+                        label="Status"
+                        value={selectedStatus.map(s => statuses.find(st => st.value === s)?.label).join(', ')}
+                        onClear={() => onStatusChange([])}
+                      />
                     )}
                   </div>
                 </div>
