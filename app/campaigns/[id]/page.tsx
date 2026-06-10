@@ -1,6 +1,6 @@
 'use client';
 
-import { use } from 'react';
+import { use, useState } from 'react';
 import Link from 'next/link';
 import { mockCampaigns } from '@/lib/mock-data';
 import { ArrowLeft } from 'lucide-react';
@@ -9,6 +9,7 @@ import { MetricCards } from '@/components/metric-cards';
 import { TrendChart } from '@/components/trend-chart';
 import { CampaignDetails } from '@/components/campaign-details';
 import { CreativeCard } from '@/components/creative-card';
+import { DateRangePicker } from '@/components/date-range-filter';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import {
   Breadcrumb,
@@ -27,6 +28,13 @@ export default function CampaignDetailPage({
 }) {
   const { id } = use(params);
   const campaign = mockCampaigns.find((c) => c.id === id);
+
+  const [startDate, setStartDate] = useState(
+    new Date(campaign!.dailyStats[campaign!.dailyStats.length - 1].date)
+  );
+  const [endDate, setEndDate] = useState(
+    new Date(campaign!.dailyStats[0].date)
+  );
 
   if (!campaign) {
     return (
@@ -69,22 +77,40 @@ export default function CampaignDetailPage({
             Campaign ID: {campaign.id}
           </p>
         </div>
-        <Link href="/campaigns">
-          <Button variant="outline" size="sm">
-            <ArrowLeft className="mr-2 h-4 w-4" />
-            Back to Campaigns
-          </Button>
-        </Link>
+        <div className="flex items-center gap-2">
+          <DateRangePicker
+            startDate={startDate}
+            endDate={endDate}
+            onDateRangeChange={(start, end) => {
+              setStartDate(start);
+              setEndDate(end);
+            }}
+          />
+          <Link href="/campaigns">
+            <Button variant="outline" size="sm">
+              <ArrowLeft className="mr-2 h-4 w-4" />
+              Back to Campaigns
+            </Button>
+          </Link>
+        </div>
       </div>
 
       <Separator />
 
       <div className="grid gap-4">
-        <MetricCards campaign={campaign} />
+        <MetricCards
+          dailyStats={campaign.dailyStats}
+          startDate={startDate}
+          endDate={endDate}
+        />
       </div>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <TrendChart data={campaign.dailyStats} />
+        <TrendChart
+          data={campaign.dailyStats}
+          startDate={startDate}
+          endDate={endDate}
+        />
         <CampaignDetails campaign={campaign} />
       </div>
 

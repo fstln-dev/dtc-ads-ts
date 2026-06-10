@@ -1,8 +1,11 @@
 import { Card, CardContent } from '@/components/ui/card';
-import { Campaign } from '@/lib/types';
+import { DailyStats } from '@/lib/types';
+import { isWithinInterval } from 'date-fns';
 
 interface MetricCardsProps {
-  campaign: Campaign;
+  dailyStats: DailyStats[];
+  startDate: Date;
+  endDate: Date;
 }
 
 interface Metric {
@@ -11,15 +14,37 @@ interface Metric {
   format?: 'currency' | 'number' | 'percentage' | 'multiplier';
 }
 
-export function MetricCards({ campaign }: MetricCardsProps) {
+export function MetricCards({ dailyStats, startDate, endDate }: MetricCardsProps) {
+  // Filter and aggregate data based on date range
+  const filteredData = dailyStats.filter((item) => {
+    const date = new Date(item.date);
+    return isWithinInterval(date, { start: startDate, end: endDate });
+  });
+
+  // Calculate totals for the date range
+  const totals = filteredData.reduce(
+    (acc, item) => ({
+      spent: acc.spent + item.spent,
+      impressions: acc.impressions + item.impressions,
+      clicks: acc.clicks + item.clicks,
+      conversions: acc.conversions + item.conversions,
+    }),
+    { spent: 0, impressions: 0, clicks: 0, conversions: 0 }
+  );
+
+  // Calculate derived metrics
+  const ctr = totals.clicks > 0 ? (totals.clicks / totals.impressions) * 100 : 0;
+  const cpa = totals.conversions > 0 ? totals.spent / totals.conversions : 0;
+  const roas = totals.spent > 0 ? (totals.conversions * 100) / totals.spent : 0;
+
   const metrics: Metric[] = [
-    { label: 'Spent', value: campaign.spent, format: 'currency' },
-    { label: 'Impressions', value: campaign.impressions, format: 'number' },
-    { label: 'Clicks', value: campaign.clicks, format: 'number' },
-    { label: 'Conversions', value: campaign.conversions, format: 'number' },
-    { label: 'CTR', value: campaign.ctr, format: 'percentage' },
-    { label: 'CPA', value: campaign.costPerConversion, format: 'currency' },
-    { label: 'ROAS', value: campaign.roas, format: 'multiplier' },
+    { label: 'Spent', value: totals.spent, format: 'currency' },
+    { label: 'Impressions', value: totals.impressions, format: 'number' },
+    { label: 'Clicks', value: totals.clicks, format: 'number' },
+    { label: 'Conversions', value: totals.conversions, format: 'number' },
+    { label: 'CTR', value: ctr, format: 'percentage' },
+    { label: 'CPA', value: cpa, format: 'currency' },
+    { label: 'ROAS', value: roas, format: 'multiplier' },
   ];
 
   const formatValue = (value: number | string, format?: Metric['format']): string => {

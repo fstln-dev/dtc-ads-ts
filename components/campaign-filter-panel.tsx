@@ -110,10 +110,10 @@ export function CampaignFilterPanel({
 
               <div className="space-y-3">
                 <div className="space-y-2">
-                  <Label htmlFor="search" className="text-label">Search</Label>
+                  <Label htmlFor="search" className="text-label">Campaign</Label>
                   <Input
                     id="search"
-                    placeholder="Campaign name..."
+                    placeholder="Campaign"
                     value={searchQuery}
                     onChange={(e) => onSearchChange(e.target.value)}
                   />

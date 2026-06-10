@@ -15,10 +15,11 @@ import {
 } from 'recharts';
 import { DailyStats } from '@/lib/types';
 import { isWithinInterval } from 'date-fns';
-import { DateRangePicker } from '@/components/date-range-filter';
 
 interface TrendChartProps {
   data: DailyStats[];
+  startDate: Date;
+  endDate: Date;
 }
 
 type MetricKey = 'spent' | 'impressions' | 'clicks' | 'conversions' | 'ctr' | 'cpa' | 'roas';
@@ -33,10 +34,8 @@ const metrics: { key: MetricKey; label: string; color: string }[] = [
   { key: 'roas', label: 'ROAS (x)', color: '#f97316' },
 ];
 
-export function TrendChart({ data }: TrendChartProps) {
+export function TrendChart({ data, startDate, endDate }: TrendChartProps) {
   const [selectedMetric, setSelectedMetric] = useState<MetricKey>('spent');
-  const [startDate, setStartDate] = useState(new Date(data[data.length - 1].date));
-  const [endDate, setEndDate] = useState(new Date(data[0].date));
 
   const selected = metrics.find((m) => m.key === selectedMetric)!;
 
@@ -51,17 +50,7 @@ export function TrendChart({ data }: TrendChartProps) {
   return (
     <Card>
       <CardHeader>
-        <div className="flex items-center justify-between">
-          <CardTitle className="text-section-title">Performance Trend</CardTitle>
-          <DateRangePicker
-            startDate={startDate}
-            endDate={endDate}
-            onDateRangeChange={(start, end) => {
-              setStartDate(start);
-              setEndDate(end);
-            }}
-          />
-        </div>
+        <CardTitle className="text-section-title">Performance Trend</CardTitle>
         <div className="flex gap-2 mt-4">
           {metrics.map((metric) => (
             <Button
