@@ -17,16 +17,9 @@ import {
 } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
-import { Filter, X, Check } from 'lucide-react';
-import {
-  Command,
-  CommandEmpty,
-  CommandGroup,
-  CommandInput,
-  CommandItem,
-  CommandList,
-} from '@/components/ui/command';
+import { Filter, X } from 'lucide-react';
 import { Checkbox } from '@/components/ui/checkbox';
+import { CampaignMultiSelect } from '@/components/campaign-multi-select';
 
 interface AdGroupFilterPanelProps {
   selectedPlatform: Platform | 'all';
@@ -63,9 +56,6 @@ export function AdGroupFilterPanel({
   filteredAdGroups,
   campaigns,
 }: AdGroupFilterPanelProps) {
-  const [campaignSearchOpen, setCampaignSearchOpen] = useState(false);
-  const [campaignSearchQuery, setCampaignSearchQuery] = useState('');
-
   const hasActiveFilters = selectedPlatform !== 'all' || selectedCampaigns.length > 0 || selectedStatus.length > 0;
 
   const clearAllFilters = () => {
@@ -141,62 +131,11 @@ export function AdGroupFilterPanel({
                   </Select>
                 </div>
 
-                <div className="space-y-2">
-                  <Label htmlFor="campaign" className="text-label">Campaign</Label>
-                  <Popover open={campaignSearchOpen} onOpenChange={setCampaignSearchOpen}>
-                    <PopoverTrigger asChild>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        className="w-full justify-start"
-                      >
-                        {selectedCampaigns.length === 0
-                          ? 'Select campaigns'
-                          : selectedCampaigns.length === 1
-                          ? campaigns.find((c) => c.id === selectedCampaigns[0])?.name
-                          : `${selectedCampaigns.length} campaigns selected`}
-                      </Button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-[280px] p-0" align="start">
-                      <Command>
-                        <CommandInput
-                          placeholder="Search campaign..."
-                          value={campaignSearchQuery}
-                          onValueChange={setCampaignSearchQuery}
-                        />
-                        <CommandList>
-                          <CommandEmpty>No campaign found.</CommandEmpty>
-                          <CommandGroup>
-                            {campaigns
-                              .filter((c) =>
-                                c.name.toLowerCase().includes(campaignSearchQuery.toLowerCase())
-                              )
-                              .map((campaign) => (
-                                <CommandItem
-                                  key={campaign.id}
-                                  value={campaign.id}
-                                  onSelect={() => {
-                                    if (selectedCampaigns.includes(campaign.id)) {
-                                      onCampaignChange(selectedCampaigns.filter(id => id !== campaign.id));
-                                    } else {
-                                      onCampaignChange([...selectedCampaigns, campaign.id]);
-                                    }
-                                  }}
-                                >
-                                  <Check
-                                    className={`mr-2 h-4 w-4 ${
-                                      selectedCampaigns.includes(campaign.id) ? 'opacity-100' : 'opacity-0'
-                                    }`}
-                                  />
-                                  <span className="text-body">{campaign.name}</span>
-                                </CommandItem>
-                              ))}
-                          </CommandGroup>
-                        </CommandList>
-                      </Command>
-                    </PopoverContent>
-                  </Popover>
-                </div>
+                <CampaignMultiSelect
+                  selectedCampaigns={selectedCampaigns}
+                  onCampaignChange={onCampaignChange}
+                  campaigns={campaigns}
+                />
 
                 <div className="space-y-2">
                   <Label className="text-label">Status</Label>
