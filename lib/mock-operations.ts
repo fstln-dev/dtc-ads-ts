@@ -121,7 +121,6 @@ function generateGoogleFieldPaths(seed: string, resourceType: GoogleChangeResour
   };
 
   const availablePaths = paths[resourceType] || paths['CAMPAIGN'];
-  const count = seededRandomInt(seed, 1, availablePaths.length);
   return availablePaths[seededRandomInt(seed, 0, availablePaths.length - 1)];
 }
 
