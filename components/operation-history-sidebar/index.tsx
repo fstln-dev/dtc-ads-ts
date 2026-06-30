@@ -3,6 +3,7 @@
 import { useState, useEffect } from 'react';
 import { PlatformOperation, OperationFilters } from '@/lib/types-operations';
 import { generateMockOperations } from '@/lib/mock-operations';
+import { getOperationTimestamp } from '@/lib/operation-helpers';
 import { SidebarHeader } from './header';
 import { OperationFilters as FilterControls } from './filters';
 import { OperationList } from './list';
@@ -25,7 +26,6 @@ export function OperationHistorySidebar({
   const [operations, setOperations] = useState<PlatformOperation[]>([]);
   const [filters, setFilters] = useState<OperationFilters>({
     dateRange: '7d',
-    platform: 'all',
     operationType: 'all',
   });
   const [loading, setLoading] = useState(false);
@@ -34,22 +34,65 @@ export function OperationHistorySidebar({
     if (isOpen) {
       setLoading(true);
       setTimeout(() => {
-        const mockOps = generateMockOperations(campaignId, campaignName, platform, 20);
+        const mockOps = generateMockOperations(campaignId, campaignName, platform, 50);
         setOperations(mockOps);
         setLoading(false);
       }, 300);
     }
-  }, [isOpen, campaignId, campaignName, platform, filters]);
+  }, [isOpen, campaignId, campaignName, platform]);
 
+  // Apply filters
   const filteredOperations = operations.filter((op) => {
-    if (filters.platform !== 'all' && op.platform !== filters.platform) {
-      return false;
+    // Date range filter
+    const opTimestamp = getOperationTimestamp(op);
+    const opDate = new Date(opTimestamp);
+
+    if (filters.dateRange === 'custom') {
+      if (filters.startDate && opDate < filters.startDate) {
+        return false;
+      }
+      if (filters.endDate && opDate > filters.endDate) {
+        return false;
+      }
+    } else {
+      const now = new Date();
+      let startDate: Date;
+
+      switch (filters.dateRange) {
+        case 'today':
+          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          break;
+        case 'yesterday':
+          startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+          const endOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          return opDate >= startDate && opDate < endOfYesterday;
+        case '7d':
+          startDate = new Date(now);
+          startDate.setDate(startDate.getDate() - 7);
+          break;
+        case '30d':
+          startDate = new Date(now);
+          startDate.setDate(startDate.getDate() - 30);
+          break;
+        default:
+          return true;
+      }
+
+      if (opDate < startDate) {
+        return false;
+      }
     }
+
+    // Operation type filter
     if (filters.operationType !== 'all') {
       if (op.platform === 'google' && (op as any).resource_change_operation !== filters.operationType) {
         return false;
       }
+      if (op.platform === 'meta' && !(op as any).event_type?.includes(filters.operationType.toLowerCase())) {
+        return false;
+      }
     }
+
     return true;
   });
 

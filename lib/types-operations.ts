@@ -181,7 +181,8 @@ export type PlatformOperation = GoogleOperation | MetaOperation;
 
 export interface OperationFilters {
   dateRange: 'today' | 'yesterday' | '7d' | '30d' | 'custom';
-  platform: 'all' | 'google' | 'meta';
+  startDate?: Date;
+  endDate?: Date;
   operationType: 'all' | string; // string to support platform-specific types
 }
 
