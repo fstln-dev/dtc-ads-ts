@@ -1,8 +1,7 @@
 'use client';
 
 import { PlatformOperation } from '@/lib/types-operations';
-import { GoogleOperationItem } from '@/components/google-operation-item';
-import { MetaOperationItem } from '@/components/meta-operation-item';
+import { UnifiedOperationItem } from '@/components/unified-operation-item';
 
 interface OperationListProps {
   operations: PlatformOperation[];
@@ -20,13 +19,7 @@ export function OperationList({ operations }: OperationListProps) {
   return (
     <div className="space-y-4">
       {operations.map((operation) => (
-        <div key={operation.id}>
-          {operation.platform === 'google' ? (
-            <GoogleOperationItem operation={operation} />
-          ) : (
-            <MetaOperationItem operation={operation} />
-          )}
-        </div>
+        <UnifiedOperationItem key={operation.id} operation={operation} />
       ))}
     </div>
   );

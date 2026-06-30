@@ -44,15 +44,6 @@ export function CampaignDetailPageClient({ params }: CampaignDetailPageClientPro
   const [feedbackDialogOpen, setFeedbackDialogOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(false);
 
-  // Check if there are recent operations (within last 7 days)
-  const sevenDaysAgo = new Date();
-  sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
-  const recentOperations = campaign!.operationHistory.filter(op => {
-    const opDate = new Date(getOperationTimestamp(op));
-    return opDate >= sevenDaysAgo;
-  });
-  const hasRecentOperations = recentOperations.length > 0;
-
   if (!campaign) {
     return (
       <div className="flex h-[400px] items-center justify-center">
@@ -142,8 +133,6 @@ export function CampaignDetailPageClient({ params }: CampaignDetailPageClientPro
         <div className="ml-auto">
           <OperationHistoryButton
             onClick={() => setSidebarOpen(true)}
-            hasRecentOperations={hasRecentOperations}
-            recentCount={recentOperations.length}
           />
         </div>
       </div>
