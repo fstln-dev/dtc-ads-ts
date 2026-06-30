@@ -47,7 +47,8 @@ export function OperationHistorySidebar({
     const opTimestamp = getOperationTimestamp(op);
     const opDate = new Date(opTimestamp);
 
-    if (filters.dateRange === 'custom') {
+    // If custom dates are set, use them
+    if (filters.startDate || filters.endDate) {
       if (filters.startDate && opDate < filters.startDate) {
         return false;
       }
@@ -55,17 +56,20 @@ export function OperationHistorySidebar({
         return false;
       }
     } else {
+      // Otherwise use the quick select range
       const now = new Date();
       let startDate: Date;
+      let endDate: Date | undefined;
 
       switch (filters.dateRange) {
         case 'today':
           startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
           break;
         case 'yesterday':
           startDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-          const endOfYesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-          return opDate >= startDate && opDate < endOfYesterday;
+          endDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+          break;
         case '7d':
           startDate = new Date(now);
           startDate.setDate(startDate.getDate() - 7);
@@ -79,6 +83,9 @@ export function OperationHistorySidebar({
       }
 
       if (opDate < startDate) {
+        return false;
+      }
+      if (endDate && opDate >= endDate) {
         return false;
       }
     }
