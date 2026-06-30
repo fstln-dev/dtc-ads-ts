@@ -65,17 +65,21 @@ export function MetricCards({ dailyStats, startDate, endDate }: MetricCardsProps
   };
 
   return (
-    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-      {metrics.map((metric) => (
-        <Card key={metric.label}>
-          <CardContent className="p-6">
-            <div className="text-label font-medium text-muted-foreground">{metric.label}</div>
-            <div className="mt-2 text-3xl font-bold">
-              {formatValue(metric.value, metric.format)}
+    <Card>
+      <CardContent className="p-6">
+        <div className="grid grid-cols-7 gap-6">
+          {metrics.map((metric) => (
+            <div key={metric.label} className="text-center">
+              <div className="text-xs font-medium text-muted-foreground mb-2">
+                {metric.label}
+              </div>
+              <div className="text-2xl font-bold">
+                {formatValue(metric.value, metric.format)}
+              </div>
             </div>
-          </CardContent>
-        </Card>
-      ))}
-    </div>
+          ))}
+        </div>
+      </CardContent>
+    </Card>
   );
 }

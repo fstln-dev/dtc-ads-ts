@@ -1,7 +1,7 @@
 "use client"
 
 import { useState, useEffect } from "react"
-import { LayoutDashboard, Megaphone, ChevronRight, ChevronDown } from "lucide-react"
+import { LayoutDashboard, Megaphone, ChevronRight, ChevronDown, Layers } from "lucide-react"
 import {
   Sidebar,
   SidebarContent,
@@ -17,29 +17,32 @@ import {
   SidebarMenuSubItem,
 } from "@/components/ui/sidebar"
 
-const items = [
-  {
-    title: "Dashboard",
-    url: "/",
-    icon: LayoutDashboard,
-  },
-]
-
-const CAMPAIGNS_EXPANDED_KEY = 'sidebar-campaigns-expanded'
+const ADS_EXPANDED_KEY = 'sidebar-ads-expanded'
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
-  // Initialize state from localStorage or default to true (expanded)
-  const [campaignsExpanded, setCampaignsExpanded] = useState(() => {
+  const [adsExpanded, setAdsExpanded] = useState(() => {
     if (typeof window !== 'undefined') {
-      const saved = localStorage.getItem(CAMPAIGNS_EXPANDED_KEY)
+      const saved = localStorage.getItem(ADS_EXPANDED_KEY)
       return saved ? JSON.parse(saved) : true
     }
     return true
   })
 
+  const [campaignsExpanded, setCampaignsExpanded] = useState(() => {
+    if (typeof window !== 'undefined') {
+      const saved = localStorage.getItem('sidebar-campaigns-expanded')
+      return saved ? JSON.parse(saved) : false
+    }
+    return false
+  })
+
   // Save to localStorage whenever state changes
   useEffect(() => {
-    localStorage.setItem(CAMPAIGNS_EXPANDED_KEY, JSON.stringify(campaignsExpanded))
+    localStorage.setItem(ADS_EXPANDED_KEY, JSON.stringify(adsExpanded))
+  }, [adsExpanded])
+
+  useEffect(() => {
+    localStorage.setItem('sidebar-campaigns-expanded', JSON.stringify(campaignsExpanded))
   }, [campaignsExpanded])
 
   return (
@@ -56,47 +59,59 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
       </SidebarHeader>
       <SidebarContent>
         <SidebarGroup>
-          <SidebarGroupLabel>Marketing Operation</SidebarGroupLabel>
+          <SidebarGroupLabel>Ads Management</SidebarGroupLabel>
           <SidebarGroupContent>
             <SidebarMenu>
-              {items.map((item) => (
-                <SidebarMenuItem key={item.title}>
-                  <SidebarMenuButton asChild isActive={false} size="default">
-                    <a href={item.url}>
-                      <item.icon />
-                      <span>{item.title}</span>
-                    </a>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              ))}
               <SidebarMenuItem>
-                <SidebarMenuButton onClick={() => setCampaignsExpanded(!campaignsExpanded)} size="default">
-                  <Megaphone />
-                  <span>Campaigns</span>
-                  {campaignsExpanded ? <ChevronDown className="ml-auto" /> : <ChevronRight className="ml-auto" />}
+                <SidebarMenuButton onClick={() => setAdsExpanded(!adsExpanded)} size="default">
+                  <Layers />
+                  <span>Ads</span>
+                  {adsExpanded ? <ChevronDown className="ml-auto" /> : <ChevronRight className="ml-auto" />}
                 </SidebarMenuButton>
-                {campaignsExpanded && (
+                {adsExpanded && (
                   <SidebarMenuSub>
+                    {/* Dashboard under Ads */}
                     <SidebarMenuSubItem>
                       <SidebarMenuSubButton asChild>
-                        <a href="/campaigns">
-                          <span>Campaigns</span>
+                        <a href="/">
+                          <LayoutDashboard />
+                          <span>Dashboard</span>
                         </a>
                       </SidebarMenuSubButton>
                     </SidebarMenuSubItem>
+
+                    {/* Campaigns under Ads */}
                     <SidebarMenuSubItem>
-                      <SidebarMenuSubButton asChild>
-                        <a href="/ad-groups">
-                          <span>Ad Groups</span>
-                        </a>
+                      <SidebarMenuSubButton onClick={() => setCampaignsExpanded(!campaignsExpanded)}>
+                        <Megaphone />
+                        <span>Campaigns</span>
+                        {campaignsExpanded ? <ChevronDown className="ml-auto" /> : <ChevronRight className="ml-auto" />}
                       </SidebarMenuSubButton>
-                    </SidebarMenuSubItem>
-                    <SidebarMenuSubItem>
-                      <SidebarMenuSubButton asChild>
-                        <a href="/ads">
-                          <span>Ads</span>
-                        </a>
-                      </SidebarMenuSubButton>
+                      {campaignsExpanded && (
+                        <SidebarMenuSub>
+                          <SidebarMenuSubItem>
+                            <SidebarMenuSubButton asChild>
+                              <a href="/campaigns">
+                                <span>Campaigns</span>
+                              </a>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                          <SidebarMenuSubItem>
+                            <SidebarMenuSubButton asChild>
+                              <a href="/ad-groups">
+                                <span>Ad Sets</span>
+                              </a>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                          <SidebarMenuSubItem>
+                            <SidebarMenuSubButton asChild>
+                              <a href="/ads">
+                                <span>Ads</span>
+                              </a>
+                            </SidebarMenuSubButton>
+                          </SidebarMenuSubItem>
+                        </SidebarMenuSub>
+                      )}
                     </SidebarMenuSubItem>
                   </SidebarMenuSub>
                 )}

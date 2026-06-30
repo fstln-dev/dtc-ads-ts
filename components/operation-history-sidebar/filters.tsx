@@ -1,6 +1,6 @@
 'use client';
 
-import { OperationFilters } from '@/lib/types-operations';
+import { type OperationFilters } from '@/lib/types-operations';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface OperationFiltersProps {

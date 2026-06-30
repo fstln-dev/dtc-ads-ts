@@ -17,20 +17,23 @@ import {
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Filter, X } from 'lucide-react';
-import { Checkbox } from '@/components/ui/checkbox';
 import { CampaignMultiSelect } from '@/components/campaign-multi-select';
 import { ActiveFilterBadge } from '@/components/active-filter-badge';
+import { StatusMultiSelect } from '@/components/status-multi-select';
 
 interface AdFilterPanelProps {
   selectedCampaigns: string[];
   onCampaignChange: (value: string[]) => void;
-  selectedStatus: Ad['status'][];
-  onStatusChange: (value: Ad['status'][]) => void;
+  selectedAdGroups: string[];
+  onAdGroupChange: (value: string[]) => void;
+  selectedStatus: string[];
+  onStatusChange: (value: string[]) => void;
   selectedApproval: 'all' | Ad['approvalStatus'];
   onApprovalChange: (value: 'all' | Ad['approvalStatus']) => void;
   totalAds: number;
   filteredAds: number;
   campaigns: { id: string; name: string }[];
+  adGroups: { id: string; name: string }[];
 }
 
 const statuses: { value: Ad['status']; label: string }[] = [
@@ -50,6 +53,8 @@ const approvals: { value: 'all' | Ad['approvalStatus']; label: string }[] = [
 export function AdFilterPanel({
   selectedCampaigns,
   onCampaignChange,
+  selectedAdGroups,
+  onAdGroupChange,
   selectedStatus,
   onStatusChange,
   selectedApproval,
@@ -57,11 +62,13 @@ export function AdFilterPanel({
   totalAds,
   filteredAds,
   campaigns,
+  adGroups,
 }: AdFilterPanelProps) {
-  const hasActiveFilters = selectedCampaigns.length > 0 || selectedStatus.length > 0 || selectedApproval !== 'all';
+  const hasActiveFilters = selectedCampaigns.length > 0 || selectedAdGroups.length > 0 || selectedStatus.length > 0 || selectedApproval !== 'all';
 
   const clearAllFilters = () => {
     onCampaignChange([]);
+    onAdGroupChange([]);
     onStatusChange([]);
     onApprovalChange('all');
   };
@@ -69,17 +76,10 @@ export function AdFilterPanel({
   const getActiveFilterCount = () => {
     let count = 0;
     if (selectedCampaigns.length > 0) count++;
+    if (selectedAdGroups.length > 0) count++;
     if (selectedStatus.length > 0) count++;
     if (selectedApproval !== 'all') count++;
     return count;
-  };
-
-  const handleStatusToggle = (status: Ad['status']) => {
-    if (selectedStatus.includes(status)) {
-      onStatusChange(selectedStatus.filter(s => s !== status));
-    } else {
-      onStatusChange([...selectedStatus, status]);
-    }
   };
 
   return (
@@ -118,28 +118,23 @@ export function AdFilterPanel({
                   selectedCampaigns={selectedCampaigns}
                   onCampaignChange={onCampaignChange}
                   campaigns={campaigns}
+                  label="Campaign"
+                  placeholder="Select campaigns"
                 />
 
-                <div className="space-y-2">
-                  <Label className="text-label">Status</Label>
-                  <div className="space-y-2">
-                    {statuses.map((status) => (
-                      <div key={status.value} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={`ad-status-${status.value}`}
-                          checked={selectedStatus.includes(status.value)}
-                          onCheckedChange={() => handleStatusToggle(status.value)}
-                        />
-                        <Label
-                          htmlFor={`ad-status-${status.value}`}
-                          className="text-body cursor-pointer"
-                        >
-                          {status.label}
-                        </Label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <CampaignMultiSelect
+                  selectedCampaigns={selectedAdGroups}
+                  onCampaignChange={onAdGroupChange}
+                  campaigns={adGroups}
+                  label="Ad Set"
+                  placeholder="Select ad sets"
+                />
+
+                <StatusMultiSelect
+                  selectedStatuses={selectedStatus}
+                  onStatusChange={onStatusChange}
+                  statusOptions={statuses}
+                />
 
                 <div className="space-y-2">
                   <Label htmlFor="approval" className="text-label">Approval Status</Label>
@@ -171,6 +166,13 @@ export function AdFilterPanel({
                         onClear={() => onCampaignChange([])}
                       />
                     )}
+                    {selectedAdGroups.length > 0 && (
+                      <ActiveFilterBadge
+                        label={`Ad Set${selectedAdGroups.length > 1 ? 's' : ''}`}
+                        value={selectedAdGroups.length.toString()}
+                        onClear={() => onAdGroupChange([])}
+                      />
+                    )}
                     {selectedStatus.length > 0 && (
                       <ActiveFilterBadge
                         label="Status"
@@ -191,10 +193,6 @@ export function AdFilterPanel({
             </div>
           </PopoverContent>
         </Popover>
-      </div>
-
-      <div className="text-meta text-muted-foreground">
-        {filteredAds} of {totalAds} ads
       </div>
     </div>
   );

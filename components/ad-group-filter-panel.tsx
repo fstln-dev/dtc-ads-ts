@@ -17,17 +17,17 @@ import {
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Filter, X } from 'lucide-react';
-import { Checkbox } from '@/components/ui/checkbox';
 import { CampaignMultiSelect } from '@/components/campaign-multi-select';
 import { ActiveFilterBadge } from '@/components/active-filter-badge';
+import { StatusMultiSelect } from '@/components/status-multi-select';
 
 interface AdGroupFilterPanelProps {
   selectedPlatform: Platform | 'all';
   onPlatformChange: (value: Platform | 'all') => void;
   selectedCampaigns: string[];
   onCampaignChange: (value: string[]) => void;
-  selectedStatus: AdGroup['status'][];
-  onStatusChange: (value: AdGroup['status'][]) => void;
+  selectedStatus: string[];
+  onStatusChange: (value: string[]) => void;
   totalAdGroups: number;
   filteredAdGroups: number;
   campaigns: { id: string; name: string }[];
@@ -70,14 +70,6 @@ export function AdGroupFilterPanel({
     if (selectedCampaigns.length > 0) count++;
     if (selectedStatus.length > 0) count++;
     return count;
-  };
-
-  const handleStatusToggle = (status: AdGroup['status']) => {
-    if (selectedStatus.includes(status)) {
-      onStatusChange(selectedStatus.filter(s => s !== status));
-    } else {
-      onStatusChange([...selectedStatus, status]);
-    }
   };
 
   return (
@@ -137,26 +129,11 @@ export function AdGroupFilterPanel({
                   campaigns={campaigns}
                 />
 
-                <div className="space-y-2">
-                  <Label className="text-label">Status</Label>
-                  <div className="space-y-2">
-                    {statuses.map((status) => (
-                      <div key={status.value} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={`adgroup-status-${status.value}`}
-                          checked={selectedStatus.includes(status.value)}
-                          onCheckedChange={() => handleStatusToggle(status.value)}
-                        />
-                        <Label
-                          htmlFor={`adgroup-status-${status.value}`}
-                          className="text-body cursor-pointer"
-                        >
-                          {status.label}
-                        </Label>
-                      </div>
-                    ))}
-                  </div>
-                </div>
+                <StatusMultiSelect
+                  selectedStatuses={selectedStatus}
+                  onStatusChange={onStatusChange}
+                  statusOptions={statuses}
+                />
               </div>
 
               {hasActiveFilters && (
@@ -189,10 +166,6 @@ export function AdGroupFilterPanel({
             </div>
           </PopoverContent>
         </Popover>
-      </div>
-
-      <div className="text-meta text-muted-foreground">
-        {filteredAdGroups} of {totalAdGroups} ad groups
       </div>
     </div>
   );

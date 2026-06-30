@@ -52,7 +52,10 @@ export function DateRangePicker({
           selected={{ from: startDate, to: endDate }}
           onSelect={(range) => {
             if (range?.from && range?.to) {
-              onDateRangeChange(range.from, range.to);
+              // Ensure startDate is always the earlier date and endDate is the later date
+              const start = range.from < range.to ? range.from : range.to;
+              const end = range.from < range.to ? range.to : range.from;
+              onDateRangeChange(start, end);
             }
           }}
           numberOfMonths={2}

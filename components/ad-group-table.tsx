@@ -10,6 +10,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { GoogleLogo, MetaLogo } from '@/components/platform-logos';
 
 interface AdGroupTableProps {
   adGroups: AdGroup[];
@@ -27,26 +28,30 @@ export function AdGroupTable({ adGroups }: AdGroupTableProps) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="text-table-header">Ad Group</TableHead>
+            <TableHead className="text-table-header">Ad Set</TableHead>
             <TableHead className="text-table-header">Campaign</TableHead>
             <TableHead className="text-table-header">Status</TableHead>
-            <TableHead className="text-table-header text-right">Default Bid</TableHead>
-            <TableHead className="text-table-header text-right">Bid Strategy</TableHead>
+            <TableHead className="text-table-header text-right">Bid</TableHead>
+            <TableHead className="text-table-header text-right">Strategy</TableHead>
             <TableHead className="text-table-header text-right">Spent</TableHead>
             <TableHead className="text-table-header text-right">Impr.</TableHead>
             <TableHead className="text-table-header text-right">Clicks</TableHead>
-            <TableHead className="text-table-header text-right">CTR</TableHead>
-            <TableHead className="text-table-header text-right">Avg. CPC</TableHead>
-            <TableHead className="text-table-header text-right">Conversions</TableHead>
-            <TableHead className="text-table-header text-right">Conv. Rate</TableHead>
+            <TableHead className="text-table-header text-right">Conv.</TableHead>
             <TableHead className="text-table-header text-right">CPA</TableHead>
             <TableHead className="text-table-header text-right">ROAS</TableHead>
+            <TableHead className="text-table-header text-right">CTR</TableHead>
+            <TableHead className="text-table-header text-right">CPC</TableHead>
+            <TableHead className="text-table-header text-right">Conv. Rate</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {adGroups.map((adGroup) => (
             <TableRow key={adGroup.id}>
-              <TableCell className="text-body font-medium">{adGroup.name}</TableCell>
+              <TableCell>
+                <div className="flex items-center gap-2">
+                  <span className="text-body font-medium">{adGroup.name}</span>
+                </div>
+              </TableCell>
               <TableCell className="text-meta">{adGroup.campaignName}</TableCell>
               <TableCell>
                 <Badge className={statusColors[adGroup.status]}>
@@ -58,12 +63,12 @@ export function AdGroupTable({ adGroups }: AdGroupTableProps) {
               <TableCell className="text-body text-right">${adGroup.spent.toFixed(2)}</TableCell>
               <TableCell className="text-body text-right">{adGroup.impressions.toLocaleString()}</TableCell>
               <TableCell className="text-body text-right">{adGroup.clicks.toLocaleString()}</TableCell>
-              <TableCell className="text-body text-right">{adGroup.ctr.toFixed(2)}%</TableCell>
-              <TableCell className="text-body text-right">${adGroup.avgCpc.toFixed(2)}</TableCell>
               <TableCell className="text-body text-right">{adGroup.conversions.toLocaleString()}</TableCell>
-              <TableCell className="text-body text-right">{adGroup.conversionRate.toFixed(2)}%</TableCell>
               <TableCell className="text-body text-right">${adGroup.costPerConversion.toFixed(2)}</TableCell>
               <TableCell className="text-body text-right">{adGroup.roas.toFixed(2)}x</TableCell>
+              <TableCell className="text-body text-right">{adGroup.ctr.toFixed(2)}%</TableCell>
+              <TableCell className="text-body text-right">${adGroup.avgCpc.toFixed(2)}</TableCell>
+              <TableCell className="text-body text-right">{adGroup.conversionRate.toFixed(2)}%</TableCell>
             </TableRow>
           ))}
         </TableBody>

@@ -11,33 +11,58 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { GoogleLogo, MetaLogo } from '@/components/platform-logos';
+import { AlertBadge } from '@/components/alert-badge';
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from '@/components/ui/tooltip';
 
 interface CampaignTableProps {
   campaigns: Campaign[];
 }
 
+interface Column {
+  key: string;
+  label: string;
+  align?: 'left' | 'right';
+}
+
+const columns: Column[] = [
+  // Basic Info
+  { key: 'name', label: 'Campaign', align: 'left' },
+  { key: 'status', label: 'Status', align: 'left' },
+
+  // Location
+  { key: 'locations', label: 'Location', align: 'left' },
+
+  // Budget & Spending
+  { key: 'budget', label: 'Budget', align: 'right' },
+  { key: 'spent', label: 'Spent', align: 'right' },
+
+  // Key Metrics
+  { key: 'impressions', label: 'Impr.', align: 'right' },
+  { key: 'clicks', label: 'Clicks', align: 'right' },
+  { key: 'conversions', label: 'Conv.', align: 'right' },
+
+  // Efficiency Metrics
+  { key: 'ctr', label: 'CTR', align: 'right' },
+  { key: 'roas', label: 'ROAS', align: 'right' },
+];
+
 const statusColors: Record<Campaign['status'], string> = {
-  active: 'bg-green-100 text-green-800 hover:bg-green-200',
+  // Google Ads statuses
+  enabled: 'bg-green-100 text-green-800 hover:bg-green-200',
   paused: 'bg-yellow-100 text-yellow-800 hover:bg-yellow-200',
+  removed: 'bg-gray-100 text-gray-800 hover:bg-gray-200',
+  // Meta Ads statuses
+  active: 'bg-green-100 text-green-800 hover:bg-green-200',
+  archived: 'bg-gray-100 text-gray-800 hover:bg-gray-200',
+  // Legacy status (for backward compatibility)
   ended: 'bg-gray-100 text-gray-800 hover:bg-gray-200',
 };
-
-// Google Ads Logo (Official "G" logo)
-const GoogleLogo = () => (
-  <svg width="20" height="20" viewBox="0 0 48 48" className="inline-block">
-    <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z"/>
-    <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z"/>
-    <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z"/>
-    <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z"/>
-  </svg>
-);
-
-// Meta/Facebook Logo
-const MetaLogo = () => (
-  <svg width="20" height="20" viewBox="0 0 40 40" className="inline-block">
-    <path fill="#0668E1" d="M40 20C40 8.954 31.046 0 20 0S0 8.954 0 20c0 9.983 7.314 18.256 16.875 19.703V25.781h-5.078V20h5.078v-4.18c0-5.008 2.98-7.777 7.543-7.777 2.195 0 4.492.39 4.492.39v4.922h-2.531c-2.5 0-3.281 1.55-3.281 3.14V20h5.625l-.9 5.781h-4.725v13.922C32.686 38.256 40 29.983 40 20z"/>
-  </svg>
-);
 
 export function CampaignTable({ campaigns }: CampaignTableProps) {
   return (
@@ -45,54 +70,219 @@ export function CampaignTable({ campaigns }: CampaignTableProps) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead className="text-table-header">Campaign</TableHead>
-            <TableHead className="text-table-header">Status</TableHead>
-            <TableHead className="text-table-header text-right">Budget</TableHead>
-            <TableHead className="text-table-header text-right">Spent</TableHead>
-            <TableHead className="text-table-header text-right">Clicks</TableHead>
-            <TableHead className="text-table-header text-right">Conversions</TableHead>
-            <TableHead className="text-table-header text-right">CPA</TableHead>
-            <TableHead className="text-table-header text-right">ROAS</TableHead>
-            <TableHead className="text-table-header">Created</TableHead>
-            <TableHead className="text-table-header">Updated</TableHead>
+            {columns.map((col) => (
+              <TableHead
+                key={col.key}
+                className={`text-table-header ${col.align === 'right' ? 'text-right' : ''}`}
+              >
+                {col.label}
+              </TableHead>
+            ))}
           </TableRow>
         </TableHeader>
         <TableBody>
           {campaigns.map((campaign) => (
             <TableRow key={campaign.id}>
-              <TableCell>
-                <div className="flex items-center gap-2">
-                  {campaign.platform === 'google' ? <GoogleLogo /> : <MetaLogo />}
-                  <Link
-                    href={`/campaigns/${campaign.id}`}
-                    className="text-body font-medium hover:underline text-primary hover:underline"
-                  >
-                    {campaign.name}
-                  </Link>
-                </div>
-              </TableCell>
-              <TableCell>
-                <Badge className={statusColors[campaign.status]}>
-                  {campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
-                </Badge>
-              </TableCell>
-              <TableCell className="text-right">${campaign.budget.toLocaleString()}</TableCell>
-              <TableCell className="text-right">${campaign.spent.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
-              <TableCell className="text-right">{campaign.clicks.toLocaleString()}</TableCell>
-              <TableCell className="text-right">{campaign.conversions.toLocaleString()}</TableCell>
-              <TableCell className="text-right">${campaign.costPerConversion.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</TableCell>
-              <TableCell className="text-right">{campaign.roas.toFixed(2)}x</TableCell>
-              <TableCell className="text-meta">
-                {new Date(campaign.createdAt).toLocaleDateString()}
-              </TableCell>
-              <TableCell className="text-meta">
-                {new Date(campaign.updatedAt).toLocaleDateString()}
-                <span className="ml-1 text-muted-foreground">{new Date(campaign.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}</span>
-              </TableCell>
+              {columns.map((col) => (
+                <TableCell
+                  key={col.key}
+                  className={col.align === 'right' ? 'text-right' : ''}
+                >
+                  {renderCellContent(campaign, col.key)}
+                </TableCell>
+              ))}
             </TableRow>
           ))}
         </TableBody>
       </Table>
-    </div>
+ </div>
   );
 }
+
+function renderCellContent(campaign: Campaign, columnKey: string) {
+  switch (columnKey) {
+    case 'name':
+      return (
+        <div className="flex items-center gap-2">
+          {campaign.platform === 'google' ? <GoogleLogo /> : <MetaLogo />}
+          <Link
+            href={`/campaigns/${campaign.id}`}
+            className="text-body font-medium hover:underline text-primary hover:underline"
+          >
+            {campaign.name}
+          </Link>
+          {/* Demo alert badge */}
+          {Math.random() > 0.5 && (
+            <AlertBadge
+              alerts={[
+                {
+                  type: 'Budget Overspend',
+                  message: 'Today\'s spend exceeded budget by 120%',
+                  date: '2025-01-10',
+                },
+              ]}
+            />
+          )}
+        </div>
+      );
+
+    case 'type':
+      return (
+        <span className="text-xs">
+          {campaign.type}
+        </span>
+      );
+
+    case 'status':
+      return (
+        <Badge className={statusColors[campaign.status]}>
+          {campaign.status.charAt(0).toUpperCase() + campaign.status.slice(1)}
+        </Badge>
+      );
+
+    case 'objective':
+      return (
+        <span className="text-xs">
+          {campaign.objective}
+        </span>
+      );
+
+    case 'bidStrategy':
+      return (
+        <span className="text-xs">
+          {campaign.bidStrategy}
+        </span>
+      );
+
+    case 'budget':
+      return `$${campaign.budget.toLocaleString()}`;
+
+    case 'spent':
+      return `$${campaign.spent.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    case 'impressions':
+      return campaign.impressions.toLocaleString();
+
+    case 'clicks':
+      return campaign.clicks.toLocaleString();
+
+    case 'conversions':
+      return campaign.conversions.toLocaleString();
+
+    case 'ctr':
+      return `${campaign.ctr.toFixed(2)}%`;
+
+    case 'cpa':
+      return `$${campaign.costPerConversion.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+    case 'avgCpc':
+      return `$${campaign.avgCpc.toFixed(2)}`;
+
+    case 'avgCpm':
+      return `$${campaign.avgCpm.toFixed(2)}`;
+
+    case 'conversionRate':
+      return `${campaign.conversionRate.toFixed(2)}%`;
+
+    case 'roas':
+      return `${campaign.roas.toFixed(2)}x`;
+
+    case 'startDate':
+      return (
+        <span className="text-xs">
+          {new Date(campaign.startDate).toLocaleDateString()}
+        </span>
+      );
+
+    case 'endDate':
+      return campaign.endDate ? (
+        <span className="text-xs">
+          {new Date(campaign.endDate).toLocaleDateString()}
+        </span>
+      ) : (
+        <span className="text-xs text-muted-foreground">-</span>
+      );
+
+    case 'createdAt':
+      return (
+        <span className="text-xs">
+          {new Date(campaign.createdAt).toLocaleDateString()}
+        </span>
+      );
+
+    case 'updatedAt':
+      return (
+        <span className="text-xs">
+          {new Date(campaign.updatedAt).toLocaleDateString()}
+        </span>
+      );
+
+    case 'locations':
+      if (campaign.locations.length === 0) {
+        return <span className="text-xs text-muted-foreground">Global</span>;
+      }
+
+      const visibleLocations = campaign.locations.slice(0, 3);
+      const hasMore = campaign.locations.length > 3;
+
+      return (
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <div className="flex gap-1 flex-wrap max-w-[300px] cursor-pointer">
+                {visibleLocations.map((location) => (
+                  <Badge key={location} variant="outline" className="text-[10px]">
+                    {location}
+                  </Badge>
+                ))}
+                {hasMore && (
+                  <Badge variant="secondary" className="text-[10px]">
+                    +{campaign.locations.length - 3}
+                  </Badge>
+                )}
+              </div>
+            </TooltipTrigger>
+            <TooltipContent
+              side="bottom"
+              align="start"
+              className="bg-background border text-foreground shadow-lg max-w-md"
+            >
+              <div className="space-y-2">
+                <p className="text-xs font-medium text-muted-foreground">
+                  All Locations ({campaign.locations.length})
+                </p>
+                <div className="flex flex-wrap gap-1">
+                  {campaign.locations.map((location) => (
+                    <Badge key={location} variant="outline" className="text-[10px]">
+                      {location}
+                    </Badge>
+                  ))}
+                </div>
+              </div>
+            </TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      );
+
+    case 'labels':
+      return (
+        <div className="flex gap-1 flex-wrap">
+          {campaign.labels.length > 0 ? (
+            campaign.labels.map((label) => (
+              <Badge key={label} variant="outline" className="text-[10px]">
+                {label}
+              </Badge>
+            ))
+          ) : (
+            <span className="text-xs text-muted-foreground">-</span>
+          )}
+        </div>
+      );
+
+    default:
+      return null;
+  }
+}
+
+// Export columns for use in other components
+export { columns };

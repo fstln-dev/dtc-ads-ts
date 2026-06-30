@@ -1,7 +1,7 @@
 # Operation History Redesign - Design Specification
 
 **Date:** 2026-01-15
-**Status:** Draft
+**Status:** Ready for Planning
 **Author:** Claude Sonnet
 
 ---

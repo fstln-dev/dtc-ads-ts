@@ -4,6 +4,14 @@ import { use, useState } from 'react';
 import Link from 'next/link';
 import { mockCampaigns } from '@/lib/mock-data';
 import { Campaign } from '@/lib/types';
+import {
+  getOperationTimestamp,
+  getOperationUserEmail,
+  getOperationUserName,
+  getOperationResourceName,
+  getOperationResourceType,
+  getOperationChangedFields
+} from '@/lib/operation-helpers';
 import { ArrowLeft, Copy, ChevronDown, ChevronUp } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MetricCards } from '@/components/metric-cards';
@@ -40,7 +48,7 @@ export function CampaignDetailPageClient({ params }: CampaignDetailPageClientPro
   const sevenDaysAgo = new Date();
   sevenDaysAgo.setDate(sevenDaysAgo.getDate() - 7);
   const recentOperations = campaign!.operationHistory.filter(op => {
-    const opDate = new Date(op.changeDateTime);
+    const opDate = new Date(getOperationTimestamp(op));
     return opDate >= sevenDaysAgo;
   });
   const hasRecentOperations = recentOperations.length > 0;
@@ -75,7 +83,7 @@ export function CampaignDetailPageClient({ params }: CampaignDetailPageClientPro
 
   // Filter operations by date range
   const filteredOperations = campaign.operationHistory.filter(op => {
-    const opDate = new Date(op.changeDateTime);
+    const opDate = new Date(getOperationTimestamp(op));
     return opDate >= startDate && opDate <= endDate;
   });
 
@@ -183,11 +191,12 @@ export function CampaignDetailPageClient({ params }: CampaignDetailPageClientPro
                 {(() => {
                   // Group operations by date first, then by time
                   const groupedByDate = filteredOperations.reduce((acc, op) => {
-                    const date = op.changeDateTime.split('T')[0];
+                    const timestamp = getOperationTimestamp(op);
+                    const date = timestamp.split('T')[0];
                     if (!acc[date]) {
                       acc[date] = {};
                     }
-                    const time = op.changeDateTime; // Full timestamp for grouping by time
+                    const time = timestamp; // Full timestamp for grouping by time
                     if (!acc[date][time]) {
                       acc[date][time] = [];
                     }
@@ -267,7 +276,7 @@ export function CampaignDetailPageClient({ params }: CampaignDetailPageClientPro
                                           {opsAtTime.length === 1 ? 'Single operation' : `${opsAtTime.length} simultaneous operations`}
                                         </span>
                                         <span>•</span>
-                                        <span>by {opsAtTime[0].userName || opsAtTime[0].userEmail}</span>
+                                        <span>by {getOperationUserName(opsAtTime[0]) || getOperationUserEmail(opsAtTime[0])}</span>
                                       </div>
                                     </div>
 
@@ -283,18 +292,18 @@ export function CampaignDetailPageClient({ params }: CampaignDetailPageClientPro
                                             <div className="flex items-start justify-between gap-3 mb-2">
                                               <div className="flex items-center gap-2 flex-wrap">
                                                 <span className="font-semibold text-sm">
-                                                  {op.resourceName}
+                                                  {getOperationResourceName(op)}
                                                 </span>
                                                 <span className="text-xs text-muted-foreground px-1.5 py-0.5 bg-muted rounded-md">
-                                                  {getResourceTypeLabel(op.resourceType)}
+                                                  {getResourceTypeLabel(getOperationResourceType(op))}
                                                 </span>
                                               </div>
                                             </div>
 
                                             {/* Changed Fields */}
-                                            {op.changedFields.length > 0 && (
+                                            {getOperationChangedFields(op).length > 0 && (
                                               <div className="space-y-1 ml-1">
-                                                {op.changedFields.map((change, idx) => (
+                                                {getOperationChangedFields(op).map((change: any, idx: number) => (
                                                   <div key={idx} className="text-xs flex items-start gap-2">
                                                     <span className="text-muted-foreground font-medium min-w-[100px]">
                                                       {change.displayName || change.fieldName}:

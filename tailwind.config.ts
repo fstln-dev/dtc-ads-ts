@@ -19,7 +19,7 @@ module.exports = {
     extend: {
       fontSize: {
         // Page headings
-        'page-title': ['2.25rem', { lineHeight: '2.5rem', fontWeight: '700', letterSpacing: '-0.02em' }],
+        'page-title': ['1.75rem', { lineHeight: '2.25rem', fontWeight: '700', letterSpacing: '-0.02em' }],
         'page-subtitle': ['1.125rem', { lineHeight: '1.75rem', fontWeight: '400' }],
 
         // Section headings

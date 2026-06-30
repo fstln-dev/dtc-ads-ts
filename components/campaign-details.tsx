@@ -8,8 +8,14 @@ interface CampaignDetailsProps {
 
 export function CampaignDetails({ campaign }: CampaignDetailsProps) {
   const statusColors: Record<Campaign['status'], string> = {
-    active: 'bg-green-100 text-green-800',
+    // Google Ads statuses
+    enabled: 'bg-green-100 text-green-800',
     paused: 'bg-yellow-100 text-yellow-800',
+    removed: 'bg-gray-100 text-gray-800',
+    // Meta Ads statuses
+    active: 'bg-green-100 text-green-800',
+    archived: 'bg-gray-100 text-gray-800',
+    // Legacy status (for backward compatibility)
     ended: 'bg-gray-100 text-gray-800',
   };
 

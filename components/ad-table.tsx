@@ -10,6 +10,7 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Badge } from '@/components/ui/badge';
+import { GoogleLogo, MetaLogo } from '@/components/platform-logos';
 
 interface AdTableProps {
   ads: Ad[];
@@ -35,27 +36,29 @@ export function AdTable({ ads }: AdTableProps) {
         <TableHeader>
           <TableRow>
             <TableHead className="text-table-header">Ad</TableHead>
-            <TableHead className="text-table-header">Ad Group</TableHead>
+            <TableHead className="text-table-header">Ad Set</TableHead>
             <TableHead className="text-table-header">Campaign</TableHead>
             <TableHead className="text-table-header">Type</TableHead>
             <TableHead className="text-table-header">Status</TableHead>
             <TableHead className="text-table-header">Approval</TableHead>
             <TableHead className="text-table-header text-right">Impr.</TableHead>
             <TableHead className="text-table-header text-right">Clicks</TableHead>
-            <TableHead className="text-table-header text-right">CTR</TableHead>
-            <TableHead className="text-table-header text-right">Avg. CPC</TableHead>
-            <TableHead className="text-table-header text-right">Conversions</TableHead>
-            <TableHead className="text-table-header text-right">Conv. Rate</TableHead>
+            <TableHead className="text-table-header text-right">Conv.</TableHead>
             <TableHead className="text-table-header text-right">CPA</TableHead>
+            <TableHead className="text-table-header text-right">CTR</TableHead>
+            <TableHead className="text-table-header text-right">CPC</TableHead>
+            <TableHead className="text-table-header text-right">Conv. Rate</TableHead>
           </TableRow>
         </TableHeader>
         <TableBody>
           {ads.map((ad) => (
             <TableRow key={ad.id}>
               <TableCell>
-                <div className="text-body font-medium">{ad.headline}</div>
+                <div className="flex items-center gap-2">
+                  <span className="text-body font-medium">{ad.headline}</span>
+                </div>
               </TableCell>
-              <TableCell className="text-meta">{ad.adGroupName}</TableCell>
+              <TableCell className="text-meta">{ad.adSetName}</TableCell>
               <TableCell className="text-meta">{ad.campaignName}</TableCell>
               <TableCell className="text-body capitalize">{ad.type}</TableCell>
               <TableCell>
@@ -70,11 +73,11 @@ export function AdTable({ ads }: AdTableProps) {
               </TableCell>
               <TableCell className="text-body text-right">{ad.impressions.toLocaleString()}</TableCell>
               <TableCell className="text-body text-right">{ad.clicks.toLocaleString()}</TableCell>
+              <TableCell className="text-body text-right">{ad.conversions.toLocaleString()}</TableCell>
+              <TableCell className="text-body text-right">${ad.costPerConversion.toFixed(2)}</TableCell>
               <TableCell className="text-body text-right">{ad.ctr.toFixed(2)}%</TableCell>
               <TableCell className="text-body text-right">${ad.avgCpc.toFixed(2)}</TableCell>
-              <TableCell className="text-body text-right">{ad.conversions.toLocaleString()}</TableCell>
               <TableCell className="text-body text-right">{ad.conversionRate.toFixed(2)}%</TableCell>
-              <TableCell className="text-body text-right">${ad.costPerConversion.toFixed(2)}</TableCell>
             </TableRow>
           ))}
         </TableBody>

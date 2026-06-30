@@ -50,8 +50,7 @@ export function CampaignMultiSelect({
         <PopoverTrigger asChild>
           <Button
             variant="outline"
-            size="sm"
-            className="w-full justify-start text-body"
+            className="w-full justify-start text-body h-9 px-3 py-2"
           >
             {selectedCampaigns.length === 0
               ? placeholder
@@ -60,7 +59,7 @@ export function CampaignMultiSelect({
               : `${selectedCampaigns.length} campaigns selected`}
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-[280px] p-0" align="start">
+        <PopoverContent className="w-[300px] p-0" align="start">
           <Command>
             <CommandInput
               placeholder="Search campaign..."
