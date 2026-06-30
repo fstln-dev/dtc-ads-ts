@@ -109,6 +109,9 @@ function OperationItem({ operation }: { operation: PlatformOperation }) {
   const summary = getOperationSummary(operation);
   const changes = formatChangedFields(operation);
 
+  // Google Ads operations often change multiple fields
+  const isMultiField = operation.platform === 'google' && changes.length > 1;
+
   return (
     <div className="relative pl-8">
       {/* Time node */}
@@ -118,11 +121,16 @@ function OperationItem({ operation }: { operation: PlatformOperation }) {
       <div className="bg-card rounded-lg border p-3 hover:shadow-md transition-shadow">
         {/* Header: time and action badge */}
         <div className="flex items-start justify-between gap-2 mb-2">
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             <span className="text-xs font-semibold text-muted-foreground">{time}</span>
             <Badge variant={typeVariant} className="text-xs">
               {typeLabel}
             </Badge>
+            {isMultiField && (
+              <Badge variant="outline" className="text-xs text-muted-foreground">
+                {changes.length} fields
+              </Badge>
+            )}
           </div>
         </div>
 

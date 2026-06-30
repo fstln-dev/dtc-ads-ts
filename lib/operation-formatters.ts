@@ -196,7 +196,17 @@ export function getOperationSummary(operation: PlatformOperation): string {
   const action = formatOperationType(operation);
   const resourceType = getResourceType(operation);
   const resourceName = getResourceName(operation);
+  const changes = formatChangedFields(operation);
 
+  // For Google operations with multiple field changes, show count
+  if (operation.platform === 'google' && changes.length > 1) {
+    if (resourceName) {
+      return `${action} ${resourceType}: ${resourceName} (${changes.length} fields)`;
+    }
+    return `${action} ${resourceType} (${changes.length} fields)`;
+  }
+
+  // For Meta operations (usually single field) and single-field Google ops
   if (resourceName) {
     return `${action} ${resourceType}: ${resourceName}`;
   }
@@ -281,29 +291,29 @@ function formatMetaChangedFields(operation: any): FormattedFieldChange[] {
     return changes;
   }
 
-  Object.entries(operation.extra_info).forEach(([key, value]) => {
-    if (key.includes('name')) {
-      changes.push({
-        label: 'Name',
-        oldValue: formatFieldValue((operation.extra_info as any).old_name),
-        newValue: formatFieldValue((operation.extra_info as any).new_name),
-      });
-    }
-    if (key.includes('status')) {
-      changes.push({
-        label: 'Status',
-        oldValue: formatFieldValue((operation.extra_info as any).old_status),
-        newValue: formatFieldValue((operation.extra_info as any).new_status),
-      });
-    }
-    if (key.includes('budget')) {
-      changes.push({
-        label: 'Budget',
-        oldValue: formatFieldValue((operation.extra_info as any).old_budget),
-        newValue: formatFieldValue((operation.extra_info as any).new_budget),
-      });
-    }
-  });
+  // Meta operations typically change only one field at a time
+  // Each event_type is specific to a single field change
+  const eventType = operation.event_type || '';
+
+  if (eventType.includes('name')) {
+    changes.push({
+      label: 'Name',
+      oldValue: formatFieldValue((operation.extra_info as any).old_name),
+      newValue: formatFieldValue((operation.extra_info as any).new_name),
+    });
+  } else if (eventType.includes('status')) {
+    changes.push({
+      label: 'Status',
+      oldValue: formatFieldValue((operation.extra_info as any).old_status),
+      newValue: formatFieldValue((operation.extra_info as any).new_status),
+    });
+  } else if (eventType.includes('budget')) {
+    changes.push({
+      label: 'Budget',
+      oldValue: formatFieldValue((operation.extra_info as any).old_budget),
+      newValue: formatFieldValue((operation.extra_info as any).new_budget),
+    });
+  }
 
   return changes;
 }

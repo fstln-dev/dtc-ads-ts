@@ -122,17 +122,25 @@ export function generateGoogleOperations(campaignId: string, campaignName: strin
 }
 
 function generateGoogleFieldPaths(seed: string, resourceType: GoogleChangeResourceType): string[] {
+  // Google Ads often changes multiple fields in a single operation
   const paths: Record<string, string[][]> = {
     'CAMPAIGN': [
+      // Single field changes
       ['campaign.status'],
       ['campaign.name'],
       ['campaign.campaign_budget.amount_micros'],
-      ['campaign.status', 'campaign.name'],
+      // Multi-field changes (more common in real Google Ads operations)
+      ['campaign.status', 'campaign.campaign_budget.amount_micros'],
+      ['campaign.name', 'campaign.status'],
+      ['campaign.name', 'campaign.campaign_budget.amount_micros'],
+      ['campaign.status', 'campaign.name', 'campaign.campaign_budget.amount_micros'],
     ],
     'AD_GROUP': [
       ['ad_group.status'],
       ['ad_group.name'],
       ['ad_group.cpc_bid_micros'],
+      ['ad_group.status', 'ad_group.cpc_bid_micros'],
+      ['ad_group.name', 'ad_group.status'],
     ],
     'CAMPAIGN_BUDGET': [
       ['campaign_budget.amount_micros'],
