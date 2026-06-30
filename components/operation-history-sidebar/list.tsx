@@ -1,8 +1,17 @@
 'use client';
 
 import { PlatformOperation } from '@/lib/types-operations';
-import { getOperationTimestamp, getOperationUserEmail, getOperationUserName, getOperationResourceName } from '@/lib/operation-helpers';
 import { Badge } from '@/components/ui/badge';
+import {
+  formatOperationTime,
+  formatOperationUser,
+  formatOperationType,
+  getOperationTypeVariant,
+  formatResourceType,
+  formatChangedFields,
+  getOperationSummary,
+} from '@/lib/operation-formatters';
+import { getOperationTimestamp } from '@/lib/operation-helpers';
 
 interface OperationListProps {
   operations: PlatformOperation[];
@@ -57,15 +66,6 @@ export function OperationList({ operations }: OperationListProps) {
     });
   };
 
-  // Format time
-  const formatTime = (timestamp: string) => {
-    const date = new Date(timestamp);
-    return date.toLocaleTimeString('en-US', {
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
-
   return (
     <div className="space-y-6">
       {sortedDates.map((date) => (
@@ -89,37 +89,8 @@ export function OperationList({ operations }: OperationListProps) {
             <div className="space-y-4">
               {groupedOperations[date]
                 .sort((a, b) => new Date(getOperationTimestamp(b)).getTime() - new Date(getOperationTimestamp(a)).getTime())
-                .map((operation, idx) => (
-                  <div key={operation.id} className="relative pl-8">
-                    {/* Time node */}
-                    <div className="absolute left-[3px] top-2 w-2.5 h-2.5 rounded-full bg-background border-2 border-primary shadow-sm" />
-
-                    {/* Operation card */}
-                    <div className="bg-card rounded-lg border p-3 hover:shadow-md transition-shadow">
-                      <div className="flex items-start justify-between gap-2 mb-2">
-                        <div className="flex items-center gap-2">
-                          <span className="text-xs font-semibold text-muted-foreground">
-                            {formatTime(getOperationTimestamp(operation))}
-                          </span>
-                          {getOperationBadge(operation)}
-                        </div>
-                      </div>
-
-                      <div className="space-y-1">
-                        <div className="text-sm">
-                          <span className="text-muted-foreground">by </span>
-                          <span className="font-medium">{getOperationUserName(operation) || getOperationUserEmail(operation)}</span>
-                        </div>
-                        {getOperationResourceName(operation) && (
-                          <div className="text-sm">
-                            <span className="text-muted-foreground">Resource: </span>
-                            <span>{getOperationResourceName(operation)}</span>
-                          </div>
-                        )}
-                        {getOperationDetails(operation)}
-                      </div>
-                    </div>
-                  </div>
+                .map((operation) => (
+                  <OperationItem key={operation.id} operation={operation} />
                 ))}
             </div>
           </div>
@@ -129,59 +100,62 @@ export function OperationList({ operations }: OperationListProps) {
   );
 }
 
-// Helper to get operation badge
-function getOperationBadge(operation: PlatformOperation) {
-  if (operation.platform === 'google') {
-    const op = operation as any;
-    const variant = op.resource_change_operation === 'CREATE' ? 'default' : op.resource_change_operation === 'DELETE' ? 'destructive' : 'secondary';
-    return (
-      <Badge variant={variant} className="text-xs">
-        {op.resource_change_operation}
-      </Badge>
-    );
-  } else {
-    const op = operation as any;
-    const type = op.event_type || '';
-    const variant = type.includes('create') ? 'default' : type.includes('delete') ? 'destructive' : 'secondary';
-    return (
-      <Badge variant={variant} className="text-xs">
-        {op.category}
-      </Badge>
-    );
-  }
-}
+// Individual operation item component
+function OperationItem({ operation }: { operation: PlatformOperation }) {
+  const time = formatOperationTime(getOperationTimestamp(operation));
+  const user = formatOperationUser(operation);
+  const typeLabel = formatOperationType(operation);
+  const typeVariant = getOperationTypeVariant(operation);
+  const summary = getOperationSummary(operation);
+  const changes = formatChangedFields(operation);
 
-// Helper to get operation details
-function getOperationDetails(operation: PlatformOperation) {
-  if (operation.platform === 'google') {
-    const op = operation as any;
-    return (
-      <div className="text-xs text-muted-foreground space-y-0.5">
-        <div>Resource Type: {op.change_resource_type}</div>
-        {op.changed_fields?.paths && op.changed_fields.paths.length > 0 && (
-          <div className="space-y-0.5">
-            <div>Changed Fields:</div>
-            {op.changed_fields.paths.map((path: string, idx: number) => (
-              <div key={idx} className="pl-2">• {path}</div>
+  return (
+    <div className="relative pl-8">
+      {/* Time node */}
+      <div className="absolute left-[3px] top-2 w-2.5 h-2.5 rounded-full bg-background border-2 border-primary shadow-sm" />
+
+      {/* Operation card */}
+      <div className="bg-card rounded-lg border p-3 hover:shadow-md transition-shadow">
+        {/* Header: time and action badge */}
+        <div className="flex items-start justify-between gap-2 mb-2">
+          <div className="flex items-center gap-2">
+            <span className="text-xs font-semibold text-muted-foreground">{time}</span>
+            <Badge variant={typeVariant} className="text-xs">
+              {typeLabel}
+            </Badge>
+          </div>
+        </div>
+
+        {/* Summary */}
+        <div className="text-sm font-medium mb-1">
+          {summary}
+        </div>
+
+        {/* User */}
+        <div className="text-xs text-muted-foreground mb-2">
+          by {user}
+        </div>
+
+        {/* Changed fields */}
+        {changes.length > 0 && (
+          <div className="border-t pt-2 mt-2 space-y-1">
+            {changes.map((change, idx) => (
+              <div key={idx} className="text-xs flex items-start gap-2">
+                <span className="text-muted-foreground min-w-[80px]">{change.label}:</span>
+                <div className="flex items-center gap-1.5 flex-wrap">
+                  {change.oldValue && (
+                    <>
+                      <span className="line-through text-muted-foreground/50">{change.oldValue}</span>
+                      <span className="text-primary/60 text-xs">→</span>
+                    </>
+                  )}
+                  <span className="font-medium">{change.newValue}</span>
+                </div>
+              </div>
             ))}
           </div>
         )}
       </div>
-    );
-  } else {
-    const op = operation as any;
-    return (
-      <div className="text-xs text-muted-foreground space-y-0.5">
-        <div>Event Type: {op.event_type}</div>
-        {op.extra_info && typeof op.extra_info === 'object' && Object.keys(op.extra_info).length > 0 && (
-          <div className="space-y-0.5">
-            <div>Details:</div>
-            {Object.entries(op.extra_info).map(([key, value]) => (
-              <div key={key} className="pl-2">• {key}: {String(value)}</div>
-            ))}
-          </div>
-        )}
-      </div>
-    );
-  }
+    </div>
+  );
 }

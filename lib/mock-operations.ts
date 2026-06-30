@@ -70,6 +70,29 @@ export function generateGoogleOperations(campaignId: string, campaignName: strin
     const daysAgo = seededRandomInt(seed, 0, 29);
     const resourceType = seededPick(`${seed}-resource`, resourceTypes);
     const operationType = seededPick(`${seed}-op`, operationsList);
+    const fieldPaths = generateGoogleFieldPaths(seed, resourceType);
+
+    let oldResource: GoogleChangedResource;
+    let newResource: GoogleChangedResource;
+
+    if (operationType === 'CREATE') {
+      // For CREATE, only new_resource exists
+      oldResource = {};
+      newResource = {
+        campaign: generateGoogleCampaign(`${seed}-new`),
+      };
+    } else if (operationType === 'DELETE') {
+      // For DELETE, only old_resource exists
+      oldResource = {
+        campaign: generateGoogleCampaign(`${seed}-old`),
+      };
+      newResource = {};
+    } else {
+      // For UPDATE, generate paired old/new with meaningful differences
+      const pair = generateGoogleUpdatePair(seed, fieldPaths);
+      oldResource = { campaign: pair.old };
+      newResource = { campaign: pair.new };
+    }
 
     const operation: GoogleOperation = {
       id: `google-op-${campaignId}-${i}`,
@@ -82,14 +105,10 @@ export function generateGoogleOperations(campaignId: string, campaignName: strin
       user_email: seededPick(`${seed}-user`, users),
       client_type: seededPick(`${seed}-client`, clientTypes),
       changed_fields: {
-        paths: generateGoogleFieldPaths(seed, resourceType),
+        paths: fieldPaths,
       },
-      old_resource: {
-        campaign: generateGoogleCampaign(`${seed}-old`),
-      },
-      new_resource: {
-        campaign: generateGoogleCampaign(`${seed}-new`),
-      },
+      old_resource: oldResource,
+      new_resource: newResource,
       display_name: campaignName,
       batch_id: seededRandomInt(`${seed}-batch`, 0, 1) ? `batch-${daysAgo}` : undefined,
     };
@@ -124,17 +143,48 @@ function generateGoogleFieldPaths(seed: string, resourceType: GoogleChangeResour
   return availablePaths[seededRandomInt(seed, 0, availablePaths.length - 1)];
 }
 
-function generateGoogleCampaign(seed: string): GoogleCampaign {
+function generateGoogleCampaign(seed: string, forceStatus?: string): GoogleCampaign {
   const statuses: Array<'ENABLED' | 'PAUSED' | 'REMOVED'> = ['ENABLED', 'PAUSED', 'REMOVED'];
-  const names = ['Summer Sale 2025', 'Winter Campaign', 'Brand Awareness'];
+  const names = ['Summer Sale 2025', 'Winter Campaign', 'Brand Awareness', 'Q1 Promotion', 'Spring Sale'];
 
   return {
     name: seededPick(seed, names),
-    status: seededPick(`${seed}-status`, statuses),
+    status: forceStatus as any || seededPick(`${seed}-status`, statuses),
     campaign_budget: {
       amount_micros: seededRandomInt(`${seed}-budget`, 50, 200) * 1000000,
     },
   };
+}
+
+// Generate paired old/new values for UPDATE operations
+function generateGoogleUpdatePair(seed: string, fieldPaths: string[]): { old: GoogleCampaign, new: GoogleCampaign } {
+  const statuses: Array<'ENABLED' | 'PAUSED' | 'REMOVED'> = ['ENABLED', 'PAUSED', 'REMOVED'];
+  const names = ['Summer Sale 2025', 'Winter Campaign', 'Brand Awareness', 'Q1 Promotion', 'Spring Sale'];
+
+  const oldCampaign: GoogleCampaign = {
+    name: seededPick(`${seed}-old-name`, names),
+    status: seededPick(`${seed}-old-status`, statuses),
+    campaign_budget: {
+      amount_micros: seededRandomInt(`${seed}-old-budget`, 50, 150) * 1000000,
+    },
+  };
+
+  // Determine which fields changed
+  const hasStatusChange = fieldPaths.some(p => p.includes('status'));
+  const hasNameChange = fieldPaths.some(p => p.includes('name'));
+  const hasBudgetChange = fieldPaths.some(p => p.includes('budget'));
+
+  const newCampaign: GoogleCampaign = {
+    name: hasNameChange ? seededPick(`${seed}-new-name`, names.filter(n => n !== oldCampaign.name)) : oldCampaign.name,
+    status: hasStatusChange ? seededPick(`${seed}-new-status`, statuses.filter(s => s !== oldCampaign.status)) : oldCampaign.status,
+    campaign_budget: {
+      amount_micros: hasBudgetChange
+        ? seededRandomInt(`${seed}-new-budget`, (oldCampaign.campaign_budget?.amount_micros || 100000000) / 1000000 + 10, 250) * 1000000
+        : oldCampaign.campaign_budget?.amount_micros || 100000000,
+    },
+  };
+
+  return { old: oldCampaign, new: newCampaign };
 }
 
 // ============================================
@@ -195,25 +245,34 @@ function generateMetaTimestamp(seed: string, daysAgo: number): string {
 
 function generateMetaExtraInfo(seed: string, eventType: MetaEventType): any {
   if (eventType.includes('name')) {
-    const names = ['Summer Sale 2025', 'Winter Campaign', 'Brand Campaign'];
+    const names = ['Summer Sale 2025', 'Winter Campaign', 'Brand Campaign', 'Q1 Promotion', 'Spring Sale'];
+    const oldName = seededPick(`${seed}-old`, names);
+    // Ensure new name is different from old name
+    const newName = seededPick(`${seed}-new`, names.filter(n => n !== oldName));
     return {
-      old_name: seededPick(`${seed}-old`, names),
-      new_name: seededPick(`${seed}-new`, names),
+      old_name: oldName,
+      new_name: newName,
     };
   }
 
   if (eventType.includes('status')) {
     const statuses = ['ACTIVE', 'PAUSED', 'ARCHIVED'];
+    const oldStatus = seededPick(`${seed}-old`, statuses);
+    // Ensure new status is different from old status
+    const newStatus = seededPick(`${seed}-new`, statuses.filter(s => s !== oldStatus));
     return {
-      old_status: seededPick(`${seed}-old`, statuses),
-      new_status: seededPick(`${seed}-new`, statuses),
+      old_status: oldStatus,
+      new_status: newStatus,
     };
   }
 
   if (eventType.includes('budget')) {
+    const oldBudget = seededRandomInt(`${seed}-old`, 50, 100);
+    // Ensure new budget is different from old budget
+    const newBudget = seededRandomInt(`${seed}-new`, oldBudget + 10, 200);
     return {
-      old_budget: seededRandomInt(`${seed}-old`, 50, 100),
-      new_budget: seededRandomInt(`${seed}-new`, 100, 200),
+      old_budget: oldBudget,
+      new_budget: newBudget,
     };
   }
 
