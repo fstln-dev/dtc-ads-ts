@@ -1,7 +1,6 @@
 'use client';
 
 import { type OperationFilters } from '@/lib/types-operations';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useState, useEffect } from 'react';
 
 interface OperationFiltersProps {
@@ -13,14 +12,12 @@ export function OperationFilters({ filters, onFiltersChange }: OperationFiltersP
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
-  // Initialize date inputs when filters change
   useEffect(() => {
     if (filters.startDate) {
       setStartDate(filters.startDate.toISOString().split('T')[0]);
     } else {
       setStartDate('');
     }
-
     if (filters.endDate) {
       setEndDate(filters.endDate.toISOString().split('T')[0]);
     } else {
@@ -28,159 +25,142 @@ export function OperationFilters({ filters, onFiltersChange }: OperationFiltersP
     }
   }, [filters.startDate, filters.endDate]);
 
-  const handleDateRangeChange = (value: string) => {
-    const now = new Date();
-    let newStartDate: Date | undefined;
-    let newEndDate: Date | undefined;
+  const handleDateChange = (start: string, end: string) => {
+    setStartDate(start);
+    setEndDate(end);
 
-    switch (value) {
-      case 'today':
-        newStartDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        newEndDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1);
-        setStartDate(newStartDate.toISOString().split('T')[0]);
-        setEndDate(newEndDate.toISOString().split('T')[0]);
-        break;
-      case 'yesterday':
-        newStartDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-        newEndDate = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-        setStartDate(newStartDate.toISOString().split('T')[0]);
-        setEndDate(newEndDate.toISOString().split('T')[0]);
-        break;
-      case '7d':
-        newStartDate = new Date(now);
-        newStartDate.setDate(newStartDate.getDate() - 7);
-        setStartDate(newStartDate.toISOString().split('T')[0]);
-        setEndDate(now.toISOString().split('T')[0]);
-        break;
-      case '30d':
-        newStartDate = new Date(now);
-        newStartDate.setDate(newStartDate.getDate() - 30);
-        setStartDate(newStartDate.toISOString().split('T')[0]);
-        setEndDate(now.toISOString().split('T')[0]);
-        break;
-      case 'custom':
-        // Don't set dates, just switch to custom mode
-        break;
+    const startDateObj = start ? new Date(start) : undefined;
+    const endDateObj = end ? new Date(end) : undefined;
+    if (endDateObj) {
+      endDateObj.setHours(23, 59, 59, 999);
+    }
+
+    // Auto-detect date range based on dates
+    let dateRange: 'today' | 'yesterday' | '7d' | '30d' | 'custom' = 'custom';
+    const now = new Date();
+    const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    const yesterday = new Date(today);
+    yesterday.setDate(yesterday.getDate() - 1);
+    const weekAgo = new Date(today);
+    weekAgo.setDate(weekAgo.getDate() - 7);
+    const monthAgo = new Date(today);
+    monthAgo.setDate(monthAgo.getDate() - 30);
+
+    if (startDateObj && endDateObj) {
+      const start = new Date(startDateObj);
+      start.setHours(0, 0, 0, 0);
+      const end = new Date(endDateObj);
+      end.setHours(0, 0, 0, 0);
+
+      if (start.getTime() === today.getTime() && end.getTime() === today.getTime()) {
+        dateRange = 'today';
+      } else if (start.getTime() === yesterday.getTime() && end.getTime() === yesterday.getTime()) {
+        dateRange = 'yesterday';
+      } else if (start.getTime() === weekAgo.getTime() && end.getTime() === today.getTime()) {
+        dateRange = '7d';
+      } else if (start.getTime() === monthAgo.getTime() && end.getTime() === today.getTime()) {
+        dateRange = '30d';
+      }
     }
 
     onFiltersChange({
       ...filters,
-      dateRange: value as any,
-      startDate: newStartDate,
-      endDate: newEndDate,
+      startDate: startDateObj,
+      endDate: endDateObj,
+      dateRange,
     });
   };
 
-  const handleStartDateChange = (value: string) => {
-    setStartDate(value);
-    const date = value ? new Date(value) : undefined;
-    onFiltersChange({ ...filters, startDate: date, dateRange: 'custom' });
-  };
+  const applyQuickFilter = (range: 'today' | 'yesterday' | '7d' | '30d') => {
+    const now = new Date();
+    let start: Date;
+    let end: Date;
 
-  const handleEndDateChange = (value: string) => {
-    setEndDate(value);
-    const date = value ? new Date(value) : undefined;
-    if (date) {
-      date.setHours(23, 59, 59, 999);
+    switch (range) {
+      case 'today':
+        start = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        end = new Date(now);
+        break;
+      case 'yesterday':
+        start = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+        end = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
+        break;
+      case '7d':
+        start = new Date(now);
+        start.setDate(start.getDate() - 7);
+        end = new Date(now);
+        break;
+      case '30d':
+        start = new Date(now);
+        start.setDate(start.getDate() - 30);
+        end = new Date(now);
+        break;
     }
-    onFiltersChange({ ...filters, endDate: date, dateRange: 'custom' });
+
+    handleDateChange(
+      start.toISOString().split('T')[0],
+      end.toISOString().split('T')[0]
+    );
   };
 
   const clearDates = () => {
-    setStartDate('');
-    setEndDate('');
-    onFiltersChange({
-      ...filters,
-      startDate: undefined,
-      endDate: undefined,
-      dateRange: '7d',
-    });
+    applyQuickFilter('7d');
   };
-
-  // Determine if we're showing custom date inputs
-  const showCustomDates = filters.dateRange === 'custom' || startDate || endDate;
 
   return (
     <div className="space-y-3">
-      {/* Date range selector */}
-      <div className="flex gap-2">
-        <Select value={filters.dateRange} onValueChange={handleDateRangeChange}>
-          <SelectTrigger className="flex-1">
-            <SelectValue placeholder="Select date range" />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="today">Today</SelectItem>
-            <SelectItem value="yesterday">Yesterday</SelectItem>
-            <SelectItem value="7d">Last 7 days</SelectItem>
-            <SelectItem value="30d">Last 30 days</SelectItem>
-            <SelectItem value="custom">Custom range</SelectItem>
-          </SelectContent>
-        </Select>
+      {/* Date range component */}
+      <div className="space-y-2">
+        <div className="flex gap-1.5 flex-wrap">
+          <QuickFilterButton label="Today" onClick={() => applyQuickFilter('today')} />
+          <QuickFilterButton label="Yesterday" onClick={() => applyQuickFilter('yesterday')} />
+          <QuickFilterButton label="Last 7 days" onClick={() => applyQuickFilter('7d')} />
+          <QuickFilterButton label="Last 30 days" onClick={() => applyQuickFilter('30d')} />
+        </div>
 
-        {showCustomDates && (
-          <button
-            onClick={clearDates}
-            className="text-xs text-muted-foreground hover:text-foreground px-2"
-          >
-            Clear
-          </button>
-        )}
-      </div>
-
-      {/* Custom date inputs - shown when custom is selected or dates are set */}
-      {showCustomDates && (
         <div className="flex items-center gap-2">
-          <div className="relative flex-1">
+          <div className="flex-1">
             <input
               type="date"
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 pr-8 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="w-full h-9 px-3 rounded-md border border-input bg-transparent text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               value={startDate}
-              onChange={(e) => handleStartDateChange(e.target.value)}
+              onChange={(e) => handleDateChange(e.target.value, endDate)}
             />
-            {startDate && (
-              <button
-                onClick={() => handleStartDateChange('')}
-                className="absolute right-6 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
-              >
-                ×
-              </button>
-            )}
           </div>
           <span className="text-muted-foreground">-</span>
-          <div className="relative flex-1">
+          <div className="flex-1">
             <input
               type="date"
-              className="flex h-9 w-full rounded-md border border-input bg-transparent px-3 pr-8 py-1 text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
+              className="w-full h-9 px-3 rounded-md border border-input bg-transparent text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
               value={endDate}
-              onChange={(e) => handleEndDateChange(e.target.value)}
+              onChange={(e) => handleDateChange(startDate, e.target.value)}
             />
-            {endDate && (
-              <button
-                onClick={() => handleEndDateChange('')}
-                className="absolute right-6 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground text-xs"
-              >
-                ×
-              </button>
-            )}
           </div>
         </div>
-      )}
+      </div>
 
       {/* Operation type filter */}
-      <Select
+      <select
         value={filters.operationType}
-        onValueChange={(value) => onFiltersChange({ ...filters, operationType: value as any })}
+        onChange={(e) => onFiltersChange({ ...filters, operationType: e.target.value })}
+        className="w-full h-9 px-3 rounded-md border border-input bg-transparent text-sm shadow-sm transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring"
       >
-        <SelectTrigger className="w-full h-9">
-          <SelectValue placeholder="All operation types" />
-        </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="all">All Types</SelectItem>
-          <SelectItem value="CREATE">Create</SelectItem>
-          <SelectItem value="UPDATE">Update</SelectItem>
-          <SelectItem value="DELETE">Delete</SelectItem>
-        </SelectContent>
-      </Select>
+        <option value="all">All Types</option>
+        <option value="CREATE">Create</option>
+        <option value="UPDATE">Update</option>
+        <option value="DELETE">Delete</option>
+      </select>
     </div>
+  );
+}
+
+function QuickFilterButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      onClick={onClick}
+      className="px-3 py-1.5 text-xs rounded-md border border-input bg-background hover:bg-accent transition-colors"
+    >
+      {label}
+    </button>
   );
 }
