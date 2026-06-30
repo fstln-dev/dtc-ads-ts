@@ -791,8 +791,8 @@ function generateCampaign(id: number, platform: Platform): Campaign {
     creatives: generateCreatives(id, seededRandomInt(`${campaignId}-creativecount`, 1, 4)),
     dailyStats: generateDailyStats(startDate, 30),
     adGroups: [],
-    operationHistory: generateOperationHistory(campaignId, startDate, platform),
-    alerts: generateAlerts(campaignId, startDate),
+    operationHistory: generateOperationHistory(String(id), startDate, platform),
+    alerts: generateAlerts(String(id), startDate),
   };
 
   // Generate AdGroups for this campaign
