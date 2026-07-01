@@ -1,7 +1,7 @@
 'use client';
 
 import { type OperationFilters } from '@/lib/types-operations';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { ChevronDown, ChevronUp } from 'lucide-react';
 
 interface OperationFiltersProps {
@@ -13,6 +13,8 @@ export function OperationFilters({ filters, onFiltersChange }: OperationFiltersP
   const [isOpen, setIsOpen] = useState(false);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
+  const [contentHeight, setContentHeight] = useState(0);
+  const contentRef = useRef<HTMLDivElement>(null);
 
   const presets = [
     { label: 'Today', value: 'today' },
@@ -33,6 +35,13 @@ export function OperationFilters({ filters, onFiltersChange }: OperationFiltersP
       setEndDate('');
     }
   }, [filters.startDate, filters.endDate]);
+
+  // Measure content height when it mounts
+  useEffect(() => {
+    if (contentRef.current && isOpen) {
+      setContentHeight(contentRef.current.scrollHeight);
+    }
+  }, [isOpen]);
 
   const getDisplayText = () => {
     if (filters.dateRange === 'custom' && startDate && endDate) {
@@ -100,7 +109,7 @@ export function OperationFilters({ filters, onFiltersChange }: OperationFiltersP
 
   return (
     <div className="space-y-3">
-      {/* Unified date range picker with drawer */}
+      {/* Unified date range picker with smooth drawer */}
       <div className="border rounded-md overflow-hidden">
         {/* Trigger button */}
         <button
@@ -108,14 +117,14 @@ export function OperationFilters({ filters, onFiltersChange }: OperationFiltersP
           className="w-full h-9 px-3 bg-background text-left text-sm hover:bg-accent transition-colors flex items-center justify-between"
         >
           <span>{getDisplayText()}</span>
-          {isOpen ? <ChevronUp className="w-4 h-4 opacity-50" /> : <ChevronDown className="w-4 h-4 opacity-50" />}
+          {isOpen ? <ChevronUp className="w-4 h-4 opacity-50 transition-transform duration-300" /> : <ChevronDown className="w-4 h-4 opacity-50 transition-transform duration-300" />}
         </button>
 
-        {/* Drawer content */}
+        {/* Drawer content with smooth height animation */}
         <div
-          className={`overflow-hidden transition-all duration-300 ease-in-out ${
-            isOpen ? 'max-h-64 opacity-100' : 'max-h-0 opacity-0'
-          }`}
+          ref={contentRef}
+          className="overflow-hidden transition-all duration-300 ease-in-out"
+          style={{ maxHeight: isOpen ? contentHeight : 0 }}
         >
           <div className="p-3 space-y-3 border-t">
             {/* Quick presets */}
